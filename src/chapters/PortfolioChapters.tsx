@@ -235,21 +235,24 @@ export function PortfolioChapters({ sceneRefs, onFlyTo }: ChaptersProps) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: '22px 32px',
-              paddingTop: 22,
-              borderTop: '1px solid var(--ink-rule)'
+              gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+              gap: '16px 20px',
+              paddingTop: 14
             }}
           >
             {ABIGAIL.awards.items.map((a, i) => (
-              <div key={a.title}>
+              <div
+                key={a.title}
+                className="stamp-tile"
+                style={{ transform: `rotate(${i % 2 === 0 ? -0.9 : 0.9}deg)` }}
+              >
                 <div className="font-display-italic" style={{ fontSize: 13, color: 'var(--crimson)', marginBottom: 4 }}>
                   0{i + 1}
                 </div>
-                <div className="font-display" style={{ fontSize: 20, lineHeight: 1.2, color: 'var(--ink)', marginBottom: 4 }}>
+                <div className="font-display" style={{ fontSize: 19, lineHeight: 1.2, color: 'var(--ink)', marginBottom: 4 }}>
                   {a.title}
                 </div>
-                <div style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{a.detail}</div>
+                <div style={{ fontSize: 13.5, color: 'var(--ink-soft)' }}>{a.detail}</div>
               </div>
             ))}
           </div>
@@ -317,10 +320,10 @@ export function PortfolioChapters({ sceneRefs, onFlyTo }: ChaptersProps) {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="editorial-photo">
+              <div className="editorial-photo" style={{ transform: 'rotate(-1.8deg)' }}>
                 <img src="./images/pantene-1.jpeg" alt="Pantene Thailand #1 Twitter Trend" />
               </div>
-              <div className="editorial-photo">
+              <div className="editorial-photo" style={{ transform: 'rotate(1.6deg)' }}>
                 <img src="./images/pantene-2.jpeg" alt="Pantene Thailand National Channels and Masthead" />
               </div>
             </div>
@@ -421,18 +424,21 @@ export function PortfolioChapters({ sceneRefs, onFlyTo }: ChaptersProps) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-              gap: '24px 32px',
-              paddingTop: 22,
-              borderTop: '1px solid var(--ink-rule)'
+              gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+              gap: '18px 22px',
+              paddingTop: 12
             }}
           >
             {ABIGAIL.wins.items.map((w, i) => (
-              <div key={w.title}>
+              <div
+                key={w.title}
+                className="dispatch-item"
+                style={{ transform: `rotate(${i % 2 === 0 ? -1.1 : 1.1}deg)` }}
+              >
                 <div className="font-display-italic" style={{ fontSize: 13, color: 'var(--crimson)', marginBottom: 4 }}>
                   0{i + 1} · {w.org}
                 </div>
-                <h3 className="font-display" style={{ fontSize: 22, fontWeight: 500, margin: '0 0 8px', color: 'var(--ink)' }}>
+                <h3 className="font-display" style={{ fontSize: 21, fontWeight: 500, margin: '0 0 8px', color: 'var(--ink)' }}>
                   {w.title}
                 </h3>
                 <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-soft)', margin: 0 }}>{w.body}</p>
@@ -484,10 +490,10 @@ export function PortfolioChapters({ sceneRefs, onFlyTo }: ChaptersProps) {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-              <div className="editorial-photo-dark">
+              <div className="editorial-photo-dark" style={{ transform: 'rotate(-2deg)' }}>
                 <img src="./images/youtube-spotlight.jpeg" alt="YouTube Brand Spotlight Speaker" />
               </div>
-              <div className="editorial-photo-dark">
+              <div className="editorial-photo-dark" style={{ transform: 'rotate(2.2deg) translateY(12px)' }}>
                 <img src="./images/nestle-meta-summit.jpeg" alt="Nestlé x Meta Summit 2026" />
               </div>
             </div>
@@ -521,9 +527,17 @@ export function PortfolioChapters({ sceneRefs, onFlyTo }: ChaptersProps) {
               alignItems: 'start'
             }}
           >
-            {ABIGAIL.mind.reports.map((rep) => (
+            {ABIGAIL.mind.reports.map((rep, idx) => (
               <figure key={rep.title} style={{ margin: 0 }}>
-                <div className="editorial-photo" style={{ aspectRatio: '16 / 10', marginBottom: 10, background: '#fff' }}>
+                <div
+                  className="editorial-photo"
+                  style={{
+                    aspectRatio: '16 / 10',
+                    marginBottom: 10,
+                    background: '#fff',
+                    transform: `rotate(${idx === 0 ? -1.4 : idx === 2 ? 1.4 : 0}deg)`
+                  }}
+                >
                   <img src={rep.image} alt={rep.title} style={{ objectFit: 'contain' }} />
                 </div>
                 <figcaption className="font-display" style={{ fontSize: 16, color: 'var(--ink)', lineHeight: 1.3 }}>

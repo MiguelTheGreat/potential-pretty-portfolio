@@ -127,12 +127,17 @@ export function BiplaneRig() {
   const wingStrutZ = [-1.18, 1.18];
   const radialAngles = [0, 1, 2, 3, 4, 5].map((i) => (i * Math.PI * 2) / 6);
 
+  const _rollQuat = useMemo(() => new THREE.Quaternion(), []);
+  const _xAxis = useMemo(() => new THREE.Vector3(1, 0, 0), []);
+  const _proj = useMemo(() => new THREE.Vector3(), []);
+  const _tailLocal = useMemo(() => new THREE.Vector3(-1.55, 0.08, 0), []);
+
   useFrame((state, delta) => {
     const dt = Math.min(0.05, delta);
     const t = state.clock.elapsedTime;
 
     if (propRef.current) {
-      const spinSpeed = 24 + Math.min(26, Math.abs(flightStore.velocity) * 16);
+      const spinSpeed = 24 + Math.min(28, Math.abs(flightStore.velocity) * 16) + (flightStore.barrelRollActive ? 22 : 0);
       propRef.current.rotation.x += dt * spinSpeed;
     }
 
@@ -163,14 +168,43 @@ export function BiplaneRig() {
       flightStore.pointerX,
       flightStore.pointerY,
       halfW,
-      halfH
+      halfH,
+      size.width,
+      size.height
     );
 
-    const smooth = Math.min(1, dt * 10);
+    flightStore.isWiping = pose.isWiping;
+
+    // Celebratory 360° barrel roll around forward fuselage axis when clicked!
+    if (flightStore.barrelRollActive) {
+      flightStore.barrelRollT += dt * 1.35;
+      if (flightStore.barrelRollT >= 1) {
+        flightStore.barrelRollActive = false;
+        flightStore.barrelRollT = 0;
+      } else {
+        const ease = flightStore.barrelRollT < 0.5
+          ? 2 * flightStore.barrelRollT * flightStore.barrelRollT
+          : 1 - Math.pow(-2 * flightStore.barrelRollT + 2, 2) / 2;
+        _rollQuat.setFromAxisAngle(_xAxis, ease * Math.PI * 2);
+        pose.quat.multiply(_rollQuat);
+      }
+    }
+
+    const smooth = Math.min(1, dt * 11);
     rootRef.current.position.lerp(pose.pos, smooth);
     rootRef.current.quaternion.slerp(pose.quat, smooth);
     const s = THREE.MathUtils.lerp(rootRef.current.scale.x, pose.scale, smooth);
     rootRef.current.scale.setScalar(s);
+
+    // Project plane center & tail to screen pixels for live 2D contrails & click hit-testing!
+    rootRef.current.updateMatrixWorld();
+    _proj.copy(rootRef.current.position).project(state.camera);
+    flightStore.planeScreenX = (_proj.x * 0.5 + 0.5) * size.width;
+    flightStore.planeScreenY = (-_proj.y * 0.5 + 0.5) * size.height;
+
+    _proj.copy(_tailLocal).applyMatrix4(rootRef.current.matrixWorld).project(state.camera);
+    flightStore.tailScreenX = (_proj.x * 0.5 + 0.5) * size.width;
+    flightStore.tailScreenY = (-_proj.y * 0.5 + 0.5) * size.height;
   });
 
   return (

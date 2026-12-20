@@ -2,9 +2,9 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Lenis from 'lenis';
 import { SECTIONS } from './data/abigail';
 import { flightStore, MAX_PROGRESS } from './choreography/flightStore';
-import { clamp, smoothstep, WIPE_START } from './scene/flightPaths';
+import { clamp, smoothstep, WIPE_START, computeWipeGeometry } from './scene/flightPaths';
 import { SkyCanvas } from './scene/SkyCanvas';
-import { FlatCloudsCanvas } from './components/FlatCloudsCanvas';
+import { StoryWorldCanvas } from './components/StoryWorldCanvas';
 import { TopChrome, RightRailDots } from './components/ChromeNav';
 import { PortfolioChapters } from './chapters/PortfolioChapters';
 
@@ -66,11 +66,15 @@ export default function App() {
       const w = isWiping ? smoothstep(WIPE_START, 1.0, f) : 0;
       const dir = SECTIONS[seg].wipeOut;
 
+      const wipeGeom = isWiping
+        ? computeWipeGeometry(dir, w, window.innerWidth, window.innerHeight)
+        : null;
+
       sceneRefs.current.forEach((el, idx) => {
         if (!el) return;
         let opacity = 0;
         let zIndex = 1;
-        let clipPath = 'inset(0% 0% 0% 0%)';
+        let clipPath = 'none';
         let active = false;
 
         if (p >= MAX_PROGRESS) {
@@ -86,33 +90,15 @@ export default function App() {
             active = true;
           }
         } else {
-          const cut = Math.round(w * 100);
           if (idx === seg) {
-            // Outgoing flat section stays solid underneath while incoming wipes cleanly across it!
             opacity = 1;
             zIndex = 1;
-          } else if (idx === seg + 1) {
-            // Incoming flat section revealed cleanly behind the 2D cloud curtain & 2.5D plane!
+          } else if (idx === seg + 1 && wipeGeom) {
             opacity = 1;
             zIndex = 2;
             active = w > 0.65;
-            if (dir === 'ltr') {
-              clipPath = `inset(0% ${100 - cut}% 0% 0%)`;
-            } else if (dir === 'rtl') {
-              clipPath = `inset(0% 0% 0% ${100 - cut}%)`;
-            } else if (dir === 'btt') {
-              clipPath = `inset(${100 - cut}% 0% 0% 0%)`;
-            } else if (dir === 'diag-tr-bl') {
-              const d = cut * 2;
-              clipPath = `polygon(100% 0%, ${100 - d}% 0%, 100% ${d}%)`;
-            } else if (dir === 'diag-tl-br') {
-              const d = cut * 2;
-              clipPath = `polygon(0% 0%, ${d}% 0%, 0% ${d}%)`;
-            } else {
-              // diag-bl-tr
-              const d = cut * 2;
-              clipPath = `polygon(0% 100%, 0% ${100 - d}%, ${d}% 100%)`;
-            }
+            // Exact pixel polygon locked onto the 2D cloud curtain center-line!
+            clipPath = wipeGeom.clipPath;
           }
         }
 
@@ -129,7 +115,6 @@ export default function App() {
         setActiveIndex(rounded);
       }
 
-      // Automatic dark-section chrome inversion (#18181A sections 7 & 9)
       const isDark = SECTIONS[rounded].dark;
       document.body.classList.toggle('is-dark-section', isDark);
 
@@ -154,7 +139,7 @@ export default function App() {
         <PortfolioChapters sceneRefs={sceneRefs} onFlyTo={flyToSection} />
       </main>
 
-      <FlatCloudsCanvas />
+      <StoryWorldCanvas />
       <SkyCanvas />
 
       <div className="scroll-runway" aria-hidden="true" />

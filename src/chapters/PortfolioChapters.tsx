@@ -1,673 +1,618 @@
-import { useState, useMemo } from 'react';
-import { ABIGAIL } from '../data/abigail';
-import { triggerCelebrationFlyby } from '../choreography/flightStore';
-import { spawnCharmShower } from '../components/SkyCharmsOverlay';
+import { ABIGAIL, SECTIONS } from '../data/abigail';
 
 interface ChaptersProps {
   sceneRefs: React.MutableRefObject<(HTMLElement | null)[]>;
   onFlyTo: (idx: number) => void;
-  onToggleInspect: () => void;
 }
 
-export function PortfolioChapters({ sceneRefs, onFlyTo, onToggleInspect }: ChaptersProps) {
-  const [selectedWin, setSelectedWin] = useState(0);
-  const [selectedReport, setSelectedReport] = useState(0);
-  const [budgetM, setBudgetM] = useState(100); // PHP Millions (Slide 9 simulator!)
-  const [cpm, setCpm] = useState(110);        // PHP CPM (aligned to step=5)
-  const [showQr, setShowQr] = useState(false);
-  const [toast, setToast] = useState('');
-
-  // Live Reach & Plateau Simulator modeled after Abigail's Slide 9 Media Reach Calculator
-  const sim = useMemo(() => {
-    const impressions = Math.round((budgetM * 1_000_000) / Math.max(20, cpm) * 100);
-    const freq = Number((2.2 + (budgetM / 100) * 3.36).toFixed(2));
-    const reachEst = Math.round(impressions / freq);
-    // Logarithmic diminishing-returns plateau curve (max ~86% of target universe)
-    const reachPct = Math.min(86, Math.round(88 * (1 - Math.exp(-budgetM / 82))));
-    const plateauZone = reachPct >= 72 ? 'Approaching Plateau' : reachPct >= 52 ? 'Optimal Efficiency' : 'High Growth Headroom';
-    return { impressions, freq, reachEst, reachPct, plateauZone };
-  }, [budgetM, cpm]);
-
-  // Curved radial coordinates for the 5 flagship win stamps in Chapter 4
-  const arcCoords = [
-    { tx: -275, ty: 40, rot: -13 },
-    { tx: -142, ty: -6, rot: -6 },
-    { tx: 0, ty: -22, rot: 0 },
-    { tx: 142, ty: -6, rot: 6 },
-    { tx: 275, ty: 40, rot: 13 }
-  ];
-
-  const activeWin = ABIGAIL.flagshipWins[selectedWin];
-  const activeReport = ABIGAIL.reports[selectedReport];
-
+export function PortfolioChapters({ sceneRefs, onFlyTo }: ChaptersProps) {
   return (
     <>
       {/* =====================================================================
-          CHAPTER 0 — MANILA DEPARTURE (Hero Front-3/4 Nose View)
-          Unboxed open-sky display typography + real portrait inline medallion
+          SECTION 1 (Slide 1) — COVER (#FFF6F0 Blush Cream)
+          Pure typographic cover — portrait moved cleanly to Section 2!
       ====================================================================== */}
       <section
         ref={(el) => { sceneRefs.current[0] = el; }}
-        className="chapter-scene scene-pad-center"
-        aria-label="Manila Departure"
+        className="chapter-scene"
+        style={{ background: SECTIONS[0].bg, color: 'var(--ink)' }}
+        aria-label="Cover"
       >
-        <div style={{ maxWidth: 900, margin: '0 auto' }}>
-          <p className="font-display-italic" style={{ fontSize: 'clamp(14px, 1.5vw, 17px)', color: '#a02f29', marginBottom: 16 }}>
-            Integrated Media &amp; Brand Strategy Leader · 11+ Years · Philippines · Thailand · South Korea
+        <div className="scene-inner-narrow" style={{ textAlign: 'center' }}>
+          <p
+            style={{
+              fontSize: 'clamp(12px, 1.15vw, 13.5px)',
+              letterSpacing: '0.14em',
+              fontWeight: 700,
+              color: 'var(--crimson)',
+              margin: '0 0 18px'
+            }}
+          >
+            {ABIGAIL.cover.eyebrow}
           </p>
 
           <h1
             className="font-display"
             style={{
-              fontSize: 'clamp(36px, 5.6vw, 76px)',
-              lineHeight: 1.03,
+              fontSize: 'clamp(48px, 7.6vw, 96px)',
+              lineHeight: 0.98,
               fontWeight: 400,
-              margin: '0 0 22px',
+              margin: '0 0 12px',
               color: 'var(--ink)'
             }}
           >
-            Abigail
-            <span className="inline-token interactive-el" title="Maria Abigail Abad">
-              <img src="./images/abby-portrait.jpeg" alt="Maria Abigail Abad portrait" />
-            </span>
-            Abad builds media strategies that{' '}
-            <span className="font-display-italic" style={{ color: 'var(--crimson)' }}>
-              drive results.
-            </span>
+            {ABIGAIL.cover.name}
           </h1>
 
           <p
+            className="font-display-italic"
             style={{
-              fontSize: 'clamp(16px, 1.6vw, 20px)',
-              lineHeight: 1.55,
-              color: 'var(--ink-soft)',
-              maxWidth: 620,
-              margin: '0 auto 24px'
+              fontSize: 'clamp(22px, 2.6vw, 32px)',
+              color: 'var(--crimson)',
+              margin: '0 0 26px'
             }}
           >
-            {ABIGAIL.currentRole} — steering integrated media across 3 business units &amp; 8+ brands, with APAC experience across P&amp;G, Samsung, AB InBev, ZEISS, and Nestlé.
+            {ABIGAIL.cover.subtitle}
           </p>
 
-          <div className="interactive-el" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
-            <button type="button" className="sky-pill dark-ink" onClick={() => onFlyTo(1)}>
-              begin the flight →
-            </button>
-            <button type="button" className="sky-pill dark-ink" onClick={onToggleInspect}>
-              orbit the 3d plane
-            </button>
-          </div>
+          <p style={{ fontSize: 'clamp(16px, 1.5vw, 19px)', fontWeight: 500, color: 'var(--ink)', margin: '0 0 6px' }}>
+            {ABIGAIL.cover.role}
+          </p>
+          <p style={{ fontSize: 'clamp(14px, 1.25vw, 16px)', color: 'var(--ink-soft)', margin: 0 }}>
+            {ABIGAIL.cover.markets}
+          </p>
         </div>
 
-        <div
-          style={{
-            position: 'absolute',
-            bottom: 24,
-            left: '50%',
-            transform: 'translateX(-50%)',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 4,
-            fontSize: 13,
-            color: 'var(--ink-soft)'
-          }}
-        >
-          <span className="font-display-italic">Scroll to sweep across APAC</span>
-          <span className="bob-down">↓</span>
+        {/* Icon-only downward chevron button (zero text inside button!) */}
+        <div style={{ position: 'absolute', bottom: 26, left: '50%', transform: 'translateX(-50%)' }}>
+          <button
+            type="button"
+            className="icon-btn on-light bob-down"
+            onClick={() => onFlyTo(1)}
+            aria-label="Scroll to next section"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 5v14M5 12l7 7 7-7" />
+            </svg>
+          </button>
         </div>
       </section>
 
       {/* =====================================================================
-          CHAPTER 1 — ABOVE THE ARCHIPELAGO (Top-Down Bird's-Eye Wing View)
-          Asymmetric left unboxed narrative + 4 strategic pillars ledger
+          SECTION 2 (Slide 2) — HI, I'M ABBY (#E8F3FC Pale Sky)
+          Clean editorial split with Abigail's portrait gracefully framed on the left
       ====================================================================== */}
       <section
         ref={(el) => { sceneRefs.current[1] = el; }}
-        className="chapter-scene scene-pad-left"
+        className="chapter-scene"
+        style={{ background: SECTIONS[1].bg, color: 'var(--ink)' }}
         aria-label="About Abigail Abad"
       >
-        <div style={{ maxWidth: 660 }}>
-          <p className="font-display-italic" style={{ fontSize: 15, color: '#a02f29', marginBottom: 10 }}>
-            Stop II · Hi, I’m Abby · Top-Down Wing Overview
-          </p>
-
-          <h2
-            className="font-display"
+        <div className="scene-inner">
+          <div
             style={{
-              fontSize: 'clamp(30px, 4.3vw, 54px)',
-              lineHeight: 1.08,
-              fontWeight: 400,
-              margin: '0 0 18px',
-              color: 'var(--ink)'
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+              gap: '28px 48px',
+              alignItems: 'center'
             }}
           >
-            agency craft meets{' '}
-            <span className="font-display-italic" style={{ color: 'var(--crimson)' }}>
-              client-side ownership.
-            </span>
-          </h2>
+            {/* Left: Gracefully framed portrait + quote */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 360 }}>
+              <div className="editorial-photo" style={{ aspectRatio: '4 / 4.2', maxWidth: 310 }}>
+                <img src="./images/abby-portrait.jpeg" alt="Maria Abigail Abad" />
+              </div>
+              <p className="font-display-italic" style={{ fontSize: 17, lineHeight: 1.45, color: 'var(--ink)', margin: 0 }}>
+                {ABIGAIL.about.quote}
+              </p>
+            </div>
 
-          <p style={{ fontSize: 'clamp(15px, 1.3vw, 17px)', lineHeight: 1.6, color: 'var(--ink-soft)', margin: '0 0 26px' }}>
-            {ABIGAIL.summary}
+            {/* Right: Bio + 4 Core Strengths */}
+            <div>
+              <p style={{ fontSize: 13, letterSpacing: '0.12em', fontWeight: 700, color: 'var(--crimson)', margin: '0 0 8px' }}>
+                {ABIGAIL.about.fullName.toUpperCase()} · {ABIGAIL.about.role.toUpperCase()}
+              </p>
+              <h2 className="font-display" style={{ fontSize: 'clamp(32px, 4.2vw, 52px)', lineHeight: 1.05, fontWeight: 400, margin: '0 0 14px' }}>
+                {ABIGAIL.about.greeting}
+              </h2>
+              <p style={{ fontSize: 15.5, lineHeight: 1.6, color: 'var(--ink-soft)', margin: '0 0 22px' }}>
+                {ABIGAIL.about.bio}
+              </p>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                  gap: '14px 24px',
+                  paddingTop: 16,
+                  borderTop: '1px solid var(--ink-rule)'
+                }}
+              >
+                {ABIGAIL.about.pillars.map((p) => (
+                  <div key={p.title}>
+                    <div className="font-display" style={{ fontSize: 15.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 3 }}>
+                      {p.title}
+                    </div>
+                    <p style={{ fontSize: 13.5, lineHeight: 1.48, color: 'var(--ink-soft)', margin: 0 }}>{p.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 3 (Slide 3) — CAREER PATH (#FFF6F0 Blush Cream)
+      ====================================================================== */}
+      <section
+        ref={(el) => { sceneRefs.current[2] = el; }}
+        className="chapter-scene"
+        style={{ background: SECTIONS[2].bg, color: 'var(--ink)' }}
+        aria-label="Career Path"
+      >
+        <div className="scene-inner">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 18, marginBottom: 14 }}>
+            <div>
+              <p style={{ fontSize: 13, letterSpacing: '0.14em', fontWeight: 700, color: 'var(--crimson)', margin: '0 0 6px' }}>
+                {ABIGAIL.career.eyebrow}
+              </p>
+              <h2 className="font-display" style={{ fontSize: 'clamp(30px, 4.2vw, 50px)', lineHeight: 1.05, fontWeight: 400, margin: 0 }}>
+                {ABIGAIL.career.title}
+              </h2>
+            </div>
+
+            <div style={{ display: 'flex', gap: 28 }}>
+              {ABIGAIL.career.stats.map((s) => (
+                <div key={s.label}>
+                  <div className="font-display" style={{ fontSize: 30, color: 'var(--crimson)', lineHeight: 1 }}>
+                    {s.value}
+                  </div>
+                  <div style={{ fontSize: 12.5, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--ink-soft)' }}>
+                    {s.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <p style={{ fontSize: 14.5, lineHeight: 1.5, color: 'var(--ink-soft)', maxWidth: 780, margin: '0 0 18px' }}>
+            {ABIGAIL.career.subtitle}
           </p>
 
-          {/* Clean unboxed 2x2 editorial ledger — zero boxed cards! */}
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-              gap: '18px 28px',
-              paddingTop: 18,
-              borderTop: '1px solid var(--ink-faint)'
+              gap: '14px 26px',
+              padding: '18px 0',
+              borderTop: '1px solid var(--ink-rule)',
+              borderBottom: '1px solid var(--ink-rule)'
             }}
           >
-            {ABIGAIL.pillars.map((p) => (
-              <div key={p.title}>
-                <div className="font-display-italic" style={{ fontSize: 15, color: 'var(--crimson-deep)', marginBottom: 4 }}>
-                  {p.title}
-                </div>
-                <p style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ink-soft)', margin: 0 }}>{p.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          CHAPTER 2 — THE APAC FLIGHT PATH (Rear Tail Chase-Cam View)
-          7 Roles · 4 Companies · 3 Countries (Manila -> Bangkok -> Seoul -> Manila)
-      ====================================================================== */}
-      <section
-        ref={(el) => { sceneRefs.current[2] = el; }}
-        className="chapter-scene scene-pad-left"
-        aria-label="APAC Career Flight Path"
-      >
-        <div style={{ maxWidth: 740 }}>
-          <p className="font-display-italic" style={{ fontSize: 15, color: '#9c2d34', marginBottom: 8 }}>
-            Stop III · 7 Roles · 4 Companies · 3 Countries · Rear Chase-Cam
-          </p>
-
-          <h2
-            className="font-display"
-            style={{
-              fontSize: 'clamp(28px, 4vw, 50px)',
-              lineHeight: 1.06,
-              fontWeight: 400,
-              margin: '0 0 10px',
-              color: 'var(--ink)'
-            }}
-          >
-            each move added a new market,{' '}
-            <span className="font-display-italic" style={{ color: 'var(--crimson)' }}>
-              a new muscle.
-            </span>
-          </h2>
-
-          {/* Staggered unboxed route ledger */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-              gap: '12px 24px',
-              marginTop: 18,
-              paddingTop: 16,
-              borderTop: '1px solid var(--ink-faint)'
-            }}
-          >
-            {ABIGAIL.careerRoles.map((r) => (
+            {ABIGAIL.career.roles.map((r) => (
               <div key={`${r.period}-${r.role}`}>
-                <div className="font-display-italic" style={{ fontSize: 12.5, color: '#9c2d34' }}>
-                  {r.period} · {r.city}
+                <div className="font-display-italic" style={{ fontSize: 13, color: 'var(--crimson)' }}>
+                  {r.period}
                 </div>
-                <div className="font-display" style={{ fontSize: 16, color: 'var(--ink)' }}>
+                <div className="font-display" style={{ fontSize: 16.5, fontWeight: 500, color: 'var(--ink)' }}>
                   {r.role}
                 </div>
-                <div style={{ fontSize: 13, color: 'var(--ink-soft)' }}>
-                  <strong>{r.company}</strong> — {r.note}
-                </div>
+                <div style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{r.company}</div>
               </div>
             ))}
           </div>
 
-          <p className="font-display-italic" style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 14 }}>
-            {ABIGAIL.education[0]} · {ABIGAIL.education[1]}
-          </p>
+          <div style={{ marginTop: 14, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ fontSize: 13.5, color: 'var(--ink-soft)', lineHeight: 1.5 }}>
+              {ABIGAIL.career.education[0]}<br />
+              {ABIGAIL.career.education[1]}
+            </div>
+            <p className="font-display-italic" style={{ fontSize: 14.5, color: 'var(--ink)', margin: 0, maxWidth: 420 }}>
+              {ABIGAIL.career.quote}
+            </p>
+          </div>
         </div>
       </section>
 
       {/* =====================================================================
-          CHAPTER 3 — BANGKOK SPOTLIGHT (Belly-Up Low-Angle Flyover)
-          Pantene "See Beauty Not Gender" + 8 Recognitions + Floating Campaign Visuals
+          SECTION 4 (Slide 4) — AWARDS & RECOGNITIONS (#F6D9E1 Dusty Rose)
       ====================================================================== */}
       <section
         ref={(el) => { sceneRefs.current[3] = el; }}
-        className="chapter-scene scene-pad-split"
-        aria-label="Bangkok Pantene Spotlight"
+        className="chapter-scene"
+        style={{ background: SECTIONS[3].bg, color: 'var(--ink)' }}
+        aria-label="Awards and Recognitions"
       >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-            gap: 32,
-            alignItems: 'center',
-            maxWidth: 1120,
-            margin: '0 auto',
-            width: '100%'
-          }}
-        >
-          <div>
-            <p className="font-display-italic" style={{ fontSize: 15, color: '#9c3224', marginBottom: 8 }}>
-              Stop IV · Bangkok, Thailand · Belly-Up Flyover
-            </p>
-            <h2
-              className="font-display"
-              style={{ fontSize: 'clamp(30px, 4vw, 50px)', lineHeight: 1.06, fontWeight: 400, margin: '0 0 12px' }}
-            >
-              Pantene’s{' '}
-              <span className="font-display-italic" style={{ color: 'var(--crimson-deep)' }}>
-                “See Beauty Not Gender”
-              </span>
-            </h2>
-            <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--ink-soft)', margin: '0 0 18px' }}>
-              {ABIGAIL.pantene.role} {ABIGAIL.pantene.globalNote}
-            </p>
+        <div className="scene-inner">
+          <h2 className="font-display" style={{ fontSize: 'clamp(34px, 4.8vw, 58px)', lineHeight: 1.04, fontWeight: 400, margin: '0 0 8px' }}>
+            {ABIGAIL.awards.title}
+          </h2>
+          <p className="font-display-italic" style={{ fontSize: 17, color: 'var(--crimson)', margin: '0 0 28px' }}>
+            {ABIGAIL.awards.subtitle}
+          </p>
 
-            {/* Unboxed metric strip */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 26px', marginBottom: 18 }}>
-              {ABIGAIL.pantene.metrics.map((m) => (
-                <div key={m.label}>
-                  <div className="font-display" style={{ fontSize: 28, color: 'var(--crimson-deep)', lineHeight: 1 }}>
-                    {m.value}
-                  </div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ink-soft)' }}>{m.label}</div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: '22px 32px',
+              paddingTop: 22,
+              borderTop: '1px solid var(--ink-rule)'
+            }}
+          >
+            {ABIGAIL.awards.items.map((a, i) => (
+              <div key={a.title}>
+                <div className="font-display-italic" style={{ fontSize: 13, color: 'var(--crimson)', marginBottom: 4 }}>
+                  0{i + 1}
                 </div>
-              ))}
-            </div>
-
-            {/* 8 Honors flowing unboxed as delicate ink tags */}
-            <div style={{ fontSize: 12.5, color: 'var(--ink-soft)', lineHeight: 1.7 }}>
-              <span className="font-display-italic" style={{ color: 'var(--ink)', marginRight: 6 }}>
-                8 APAC Honors:
-              </span>
-              {ABIGAIL.awards.join(' · ')}
-            </div>
-          </div>
-
-          {/* Tilted floating campaign proof photos — no boxy containers! */}
-          <div className="interactive-el" style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'center' }}>
-            <div className="floating-photo" style={{ transform: 'rotate(-2.5deg)', maxWidth: 370, width: '100%' }}>
-              <img src="./images/pantene-1.jpeg" alt="Pantene Thailand #1 Twitter Trend & Live Event Boosting" style={{ width: '100%', display: 'block' }} />
-            </div>
-            <div className="floating-photo" style={{ transform: 'rotate(2.2deg) translateX(18px)', maxWidth: 340, width: '92%' }}>
-              <img src="./images/pantene-2.jpeg" alt="Pantene Thailand National Channels & YouTube Masthead" style={{ width: '100%', display: 'block' }} />
-            </div>
+                <div className="font-display" style={{ fontSize: 20, lineHeight: 1.2, color: 'var(--ink)', marginBottom: 4 }}>
+                  {a.title}
+                </div>
+                <div style={{ fontSize: 14, color: 'var(--ink-soft)' }}>{a.detail}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          CHAPTER 4 — FLAGSHIP WINS & MAGGI PASKO (360° Orbital Plane Tour!)
-          GenieStudio-Inspired Curved Radial Stamp Arc floating under the orbiting 3D plane
+          SECTION 5 (Slide 5) — PANTENE SPOTLIGHT (#FDF3DE Warm Buttercream)
       ====================================================================== */}
       <section
         ref={(el) => { sceneRefs.current[4] = el; }}
-        className="chapter-scene scene-pad-center"
-        aria-label="Flagship Wins Radial Arc"
+        className="chapter-scene"
+        style={{ background: SECTIONS[4].bg, color: 'var(--ink)' }}
+        aria-label="Pantene Spotlight"
       >
-        <div style={{ maxWidth: 940, width: '100%', margin: '0 auto', paddingTop: 48 }}>
-          <p className="font-display-italic" style={{ fontSize: 14.5, color: '#9c2d2a', marginBottom: 4 }}>
-            Stop V · Manila &amp; Seoul · 360° Orbital Plane Tour Overhead
-          </p>
-          <h2
-            className="font-display"
-            style={{ fontSize: 'clamp(28px, 4.2vw, 48px)', lineHeight: 1.06, fontWeight: 400, margin: '0 0 6px' }}
-          >
-            flagship wins <span className="font-display-italic" style={{ color: 'var(--crimson)' }}>that mattered</span>
-          </h2>
-
-          {/* Curved Radial Stamp Arc */}
-          <div className="arc-stage interactive-el" role="tablist" aria-label="Flagship wins">
-            {ABIGAIL.flagshipWins.map((win, idx) => {
-              const c = arcCoords[idx];
-              return (
-                <button
-                  key={win.id}
-                  type="button"
-                  className={`arc-stamp ${selectedWin === idx ? 'is-selected' : ''}`}
-                  style={
-                    {
-                      '--tx': `${c.tx}px`,
-                      '--ty': `${c.ty}px`,
-                      '--rot': `${c.rot}deg`,
-                      background: win.gradient
-                    } as React.CSSProperties
-                  }
-                  onMouseEnter={() => setSelectedWin(idx)}
-                  onClick={() => setSelectedWin(idx)}
-                >
-                  <span className="arc-stamp-inner">
-                    <span className="font-display-italic" style={{ fontSize: 11, color: '#9c2d2a' }}>
-                      0{idx + 1}
-                    </span>
-                    <span className="font-display" style={{ fontSize: 13.5, fontWeight: 600, lineHeight: 1.15 }}>
-                      {win.short}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Unboxed dynamic case note + floating thumbnail directly beneath the arc */}
+        <div className="scene-inner">
           <div
             style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 22,
-              maxWidth: 780,
-              margin: '6px auto 0',
-              textAlign: 'left'
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '26px 40px',
+              alignItems: 'center'
             }}
           >
-            <div className="floating-photo interactive-el" style={{ width: 210, transform: 'rotate(-2deg)', flexShrink: 0 }}>
-              <img src={activeWin.image} alt={activeWin.title} style={{ width: '100%', display: 'block' }} />
+            <div>
+              <p style={{ fontSize: 13, letterSpacing: '0.14em', fontWeight: 700, color: 'var(--crimson)', margin: '0 0 6px' }}>
+                {ABIGAIL.pantene.eyebrow.toUpperCase()} · {ABIGAIL.pantene.markets.toUpperCase()}
+              </p>
+              <h2 className="font-display" style={{ fontSize: 'clamp(28px, 3.8vw, 46px)', lineHeight: 1.06, fontWeight: 400, margin: '0 0 10px' }}>
+                {ABIGAIL.pantene.title}
+              </h2>
+              <p className="font-display-italic" style={{ fontSize: 15, color: 'var(--ink-soft)', margin: '0 0 12px' }}>
+                {ABIGAIL.pantene.subtitle}
+              </p>
+              <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-soft)', margin: '0 0 10px' }}>
+                <strong style={{ color: 'var(--ink)' }}>My Role:</strong> {ABIGAIL.pantene.role}
+              </p>
+              <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-soft)', margin: '0 0 18px' }}>
+                <strong style={{ color: 'var(--ink)' }}>Brand Challenge:</strong> {ABIGAIL.pantene.challenge}
+              </p>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '12px 20px',
+                  padding: '14px 0',
+                  borderTop: '1px solid var(--ink-rule)',
+                  borderBottom: '1px solid var(--ink-rule)'
+                }}
+              >
+                {ABIGAIL.pantene.metrics.map((m) => (
+                  <div key={m.label}>
+                    <div className="font-display" style={{ fontSize: 26, color: 'var(--crimson)', lineHeight: 1.05 }}>
+                      {m.value}
+                    </div>
+                    <div style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{m.label}</div>
+                  </div>
+                ))}
+              </div>
+
+              <p style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ink-soft)', marginTop: 12 }}>
+                {ABIGAIL.pantene.highlights.join(' · ')}
+              </p>
             </div>
-            <div style={{ flex: '1 1 320px' }}>
-              <div className="font-display" style={{ fontSize: 'clamp(20px, 2.3vw, 26px)', color: 'var(--ink)' }}>
-                {activeWin.title}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="editorial-photo">
+                <img src="./images/pantene-1.jpeg" alt="Pantene Thailand #1 Twitter Trend" />
               </div>
-              <div className="font-display-italic" style={{ fontSize: 14, color: 'var(--crimson-deep)', marginBottom: 6 }}>
-                {activeWin.org} · {activeWin.stat}
+              <div className="editorial-photo">
+                <img src="./images/pantene-2.jpeg" alt="Pantene Thailand National Channels and Masthead" />
               </div>
-              <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-soft)', margin: 0 }}>{activeWin.desc}</p>
             </div>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          CHAPTER 5 — THOUGHT LEADERSHIP & SPEAKING (Wingtip & Cockpit Close-Up!)
-          Dark twilight sky with automatic cream chrome inversion + tilted stage photos
+          SECTION 6 (Slide 6) — MAGGI PASKO CASE STUDY (#FFF6F0 Blush Cream)
       ====================================================================== */}
       <section
         ref={(el) => { sceneRefs.current[5] = el; }}
-        className="chapter-scene scene-pad-split"
-        aria-label="Thought Leadership and Speaking"
+        className="chapter-scene"
+        style={{ background: SECTIONS[5].bg, color: 'var(--ink)' }}
+        aria-label="Maggi Pasko Case Study"
       >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
-            gap: 34,
-            alignItems: 'center',
-            maxWidth: 1120,
-            margin: '0 auto',
-            width: '100%',
-            color: 'var(--cream)'
-          }}
-        >
-          <div>
-            <p className="font-display-italic" style={{ fontSize: 15, color: 'var(--aurora)', marginBottom: 8 }}>
-              Stop VI · Industry Voice · Wingtip Twilight Close-Up
-            </p>
-            <h2
-              className="font-display"
-              style={{ fontSize: 'clamp(32px, 4.4vw, 54px)', lineHeight: 1.04, fontWeight: 400, margin: '0 0 18px' }}
-            >
-              from boardroom<br />
-              <span className="font-display-italic" style={{ color: 'var(--aurora)' }}>
-                to brand stage.
-              </span>
-            </h2>
+        <div className="scene-inner">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '26px 40px',
+              alignItems: 'center'
+            }}
+          >
+            <div>
+              <p style={{ fontSize: 13, letterSpacing: '0.14em', fontWeight: 700, color: 'var(--crimson)', margin: '0 0 6px' }}>
+                {ABIGAIL.maggi.eyebrow}
+              </p>
+              <h2 className="font-display" style={{ fontSize: 'clamp(28px, 3.8vw, 46px)', lineHeight: 1.06, fontWeight: 400, margin: '0 0 12px' }}>
+                {ABIGAIL.maggi.title}
+              </h2>
+              <p style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--ink-soft)', margin: '0 0 12px' }}>
+                {ABIGAIL.maggi.subtitle}
+              </p>
+              <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-soft)', margin: '0 0 18px' }}>
+                <strong style={{ color: 'var(--ink)' }}>The Approach:</strong> {ABIGAIL.maggi.approach}
+              </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              {ABIGAIL.speaking.map((sp) => (
-                <div key={sp.title} style={{ paddingLeft: 16, borderLeft: '1.5px solid rgba(142,240,204,0.45)' }}>
-                  <div className="font-display" style={{ fontSize: 18, color: 'var(--cream)' }}>
-                    {sp.title}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: '12px 20px',
+                  padding: '14px 0',
+                  borderTop: '1px solid var(--ink-rule)',
+                  borderBottom: '1px solid var(--ink-rule)'
+                }}
+              >
+                {ABIGAIL.maggi.metrics.map((m) => (
+                  <div key={m.label}>
+                    <div className="font-display" style={{ fontSize: 26, color: 'var(--crimson)', lineHeight: 1.05 }}>
+                      {m.value}
+                    </div>
+                    <div style={{ fontSize: 13, color: 'var(--ink-soft)' }}>{m.label}</div>
                   </div>
-                  <div className="font-display-italic" style={{ fontSize: 13, color: 'var(--aurora)', marginBottom: 3 }}>
-                    {sp.venue}
-                  </div>
-                  <p style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--cream-soft)', margin: 0 }}>{sp.desc}</p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
 
-          <div className="interactive-el" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, justifyContent: 'center' }}>
-            <div className="floating-photo" style={{ width: 'min(240px, 44vw)', transform: 'rotate(-3deg)' }}>
-              <img src="./images/youtube-spotlight.jpeg" alt="Abigail speaking at Google YouTube Brand Spotlight" style={{ width: '100%', display: 'block' }} />
-            </div>
-            <div className="floating-photo" style={{ width: 'min(240px, 44vw)', transform: 'rotate(3deg) translateY(18px)' }}>
-              <img src="./images/nestle-meta-summit.jpeg" alt="Nestlé x Meta Summit 2026" style={{ width: '100%', display: 'block' }} />
+            <div>
+              <div className="editorial-photo" style={{ marginBottom: 12 }}>
+                <img src="./images/maggi-pasko.jpeg" alt="Get Pasko Ready with Maggi YouTube Brand Spotlight deck" />
+              </div>
+              <p className="font-display-italic" style={{ fontSize: 13, color: 'var(--ink-soft)', margin: '0 0 10px' }}>
+                {ABIGAIL.maggi.caption}
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5, color: 'var(--ink-soft)', lineHeight: 1.45 }}>
+                {ABIGAIL.maggi.awards.map((aw) => (
+                  <div key={aw}>• {aw}</div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          CHAPTER 6 — INSIDE MY STRATEGIC MIND & LIVE REACH SIMULATOR
-          High-Altitude Overhead Aurora Banking + Interactive Slide 9 Calculator
+          SECTION 7 (Slide 7) — TOP WINS THAT MATTER (#E8F3FC Pale Sky)
       ====================================================================== */}
       <section
         ref={(el) => { sceneRefs.current[6] = el; }}
-        className="chapter-scene scene-pad-split"
-        aria-label="Tools and Strategic Mind"
+        className="chapter-scene"
+        style={{ background: SECTIONS[6].bg, color: 'var(--ink)' }}
+        aria-label="Top Wins That Matter"
       >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-            gap: 36,
-            alignItems: 'center',
-            maxWidth: 1120,
-            margin: '0 auto',
-            width: '100%',
-            color: 'var(--cream)'
-          }}
-        >
-          {/* Left: Live Media Reach Calculator & Simulator (Unboxed!) */}
-          <div className="interactive-el">
-            <p className="font-display-italic" style={{ fontSize: 15, color: 'var(--aurora)', marginBottom: 6 }}>
-              Stop VII · Tools &amp; Strategic Mind · Aurora Altitude
-            </p>
-            <h2
-              className="font-display"
-              style={{ fontSize: 'clamp(28px, 3.8vw, 46px)', lineHeight: 1.06, fontWeight: 400, margin: '0 0 12px' }}
-            >
-              media reach{' '}
-              <span className="font-display-italic" style={{ color: 'var(--aurora)' }}>
-                simulator
-              </span>
-            </h2>
-            <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--cream-soft)', margin: '0 0 18px' }}>
-              A digital reach &amp; frequency planning tool Abby built and rolled out at her former agency — still used today. Drag the sliders to feel the plateau curve:
-            </p>
+        <div className="scene-inner">
+          <p style={{ fontSize: 13, letterSpacing: '0.14em', fontWeight: 700, color: 'var(--crimson)', margin: '0 0 8px' }}>
+            {ABIGAIL.wins.eyebrow}
+          </p>
+          <h2 className="font-display" style={{ fontSize: 'clamp(34px, 4.6vw, 56px)', lineHeight: 1.04, fontWeight: 400, margin: '0 0 10px' }}>
+            {ABIGAIL.wins.title}
+          </h2>
+          <p style={{ fontSize: 16, lineHeight: 1.55, color: 'var(--ink-soft)', maxWidth: 740, margin: '0 0 28px' }}>
+            {ABIGAIL.wins.subtitle}
+          </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 20 }}>
-              <label style={{ display: 'block', fontSize: 13.5, color: 'var(--cream-soft)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <span>Monthly Media Budget</span>
-                  <strong className="font-display" style={{ color: 'var(--cream)' }}>₱{budgetM}.0M</strong>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: '24px 32px',
+              paddingTop: 22,
+              borderTop: '1px solid var(--ink-rule)'
+            }}
+          >
+            {ABIGAIL.wins.items.map((w, i) => (
+              <div key={w.title}>
+                <div className="font-display-italic" style={{ fontSize: 13, color: 'var(--crimson)', marginBottom: 4 }}>
+                  0{i + 1} · {w.org}
                 </div>
-                <input
-                  type="range"
-                  min={20}
-                  max={220}
-                  step={5}
-                  value={budgetM}
-                  onChange={(e) => setBudgetM(Number(e.target.value))}
-                  className="sky-slider"
-                />
-              </label>
-
-              <label style={{ display: 'block', fontSize: 13.5, color: 'var(--cream-soft)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <span>Blended CPM Benchmark</span>
-                  <strong className="font-display" style={{ color: 'var(--cream)' }}>₱{cpm}</strong>
-                </div>
-                <input
-                  type="range"
-                  min={55}
-                  max={220}
-                  step={5}
-                  value={cpm}
-                  onChange={(e) => setCpm(Number(e.target.value))}
-                  className="sky-slider"
-                />
-              </label>
-            </div>
-
-            {/* Live unboxed readouts */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 28px', paddingTop: 14, borderTop: '1px solid var(--cream-faint)' }}>
-              <div>
-                <div className="font-display" style={{ fontSize: 28, color: 'var(--aurora)', lineHeight: 1 }}>
-                  {sim.reachPct}%
-                </div>
-                <div style={{ fontSize: 12.5, color: 'var(--cream-soft)' }}>On-Target Reach · {sim.plateauZone}</div>
+                <h3 className="font-display" style={{ fontSize: 22, fontWeight: 500, margin: '0 0 8px', color: 'var(--ink)' }}>
+                  {w.title}
+                </h3>
+                <p style={{ fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink-soft)', margin: 0 }}>{w.body}</p>
               </div>
-              <div>
-                <div className="font-display" style={{ fontSize: 28, color: 'var(--cream)', lineHeight: 1 }}>
-                  {sim.freq}×
-                </div>
-                <div style={{ fontSize: 12.5, color: 'var(--cream-soft)' }}>Est. Frequency</div>
-              </div>
-              <div>
-                <div className="font-display" style={{ fontSize: 28, color: '#f8ca82', lineHeight: 1 }}>
-                  {(sim.reachEst / 1_000_000).toFixed(1)}M
-                </div>
-                <div style={{ fontSize: 12.5, color: 'var(--cream-soft)' }}>Est. Unique Reach</div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Inside My Strategic Mind Reports */}
-          <div className="interactive-el">
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-              {ABIGAIL.reports.map((rep, idx) => (
-                <button
-                  key={rep.title}
-                  type="button"
-                  className={`sky-pill ${selectedReport === idx ? 'primary-pill' : ''}`}
-                  style={{ padding: '6px 14px', fontSize: 13 }}
-                  onClick={() => setSelectedReport(idx)}
-                >
-                  {rep.title}
-                </button>
-              ))}
-            </div>
-            <div className="floating-photo" style={{ transform: 'rotate(1.6deg)', maxWidth: 440, width: '100%' }}>
-              <img src={activeReport.image} alt={activeReport.title} style={{ width: '100%', display: 'block' }} />
-            </div>
-            <p className="font-display-italic" style={{ fontSize: 13.5, color: 'var(--cream-soft)', marginTop: 10 }}>
-              {activeReport.caption}
-            </p>
+            ))}
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          CHAPTER 7 — NEXT HORIZON (Sunset Runway Approach & Interactive 3D Tour)
-          PonPon-Style Hover-Tilting Pills + Real Contact Links & LinkedIn QR
+          SECTION 8 (Slide 8) — THOUGHT LEADERSHIP & SPEAKING (#18181A Deep Charcoal)
       ====================================================================== */}
       <section
         ref={(el) => { sceneRefs.current[7] = el; }}
-        className="chapter-scene scene-pad-center"
-        aria-label="Next Horizon Connect"
+        className="chapter-scene"
+        style={{ background: SECTIONS[7].bg, color: 'var(--cream)' }}
+        aria-label="Thought Leadership and Speaking"
       >
-        <div style={{ maxWidth: 820, margin: '0 auto', color: 'var(--cream)' }}>
-          <p className="font-display-italic" style={{ fontSize: 16, color: '#ffe1b6', marginBottom: 10 }}>
-            Final Stop · {ABIGAIL.nextHorizon.openTo} · {ABIGAIL.nextHorizon.location}
-          </p>
-
-          <h2
-            className="font-display"
+        <div className="scene-inner">
+          <div
             style={{
-              fontSize: 'clamp(38px, 5.8vw, 72px)',
-              lineHeight: 1.02,
-              fontWeight: 400,
-              margin: '0 0 18px',
-              color: 'var(--cream)'
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '28px 42px',
+              alignItems: 'center'
             }}
           >
-            let’s build something<br />
-            <span className="font-display-italic" style={{ color: '#ffdba4' }}>
-              bold together.
-            </span>
-          </h2>
+            <div>
+              <p style={{ fontSize: 13, letterSpacing: '0.14em', fontWeight: 700, color: 'var(--crimson-soft)', margin: '0 0 8px' }}>
+                {ABIGAIL.speaking.eyebrow}
+              </p>
+              <h2 className="font-display" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', lineHeight: 1.05, fontWeight: 400, margin: '0 0 12px', color: 'var(--cream)' }}>
+                {ABIGAIL.speaking.title}
+              </h2>
+              <p className="font-display-italic" style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--cream-soft)', margin: '0 0 22px' }}>
+                {ABIGAIL.speaking.quote}
+              </p>
 
-          <p style={{ fontSize: 'clamp(15px, 1.45vw, 18px)', lineHeight: 1.58, color: 'var(--cream-soft)', maxWidth: 620, margin: '0 auto 26px' }}>
-            {ABIGAIL.nextHorizon.statement}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {ABIGAIL.speaking.items.map((sp) => (
+                  <div key={sp.title} style={{ paddingLeft: 16, borderLeft: '2px solid var(--crimson-soft)' }}>
+                    <div className="font-display" style={{ fontSize: 18, color: 'var(--cream)', marginBottom: 4 }}>
+                      {sp.title}
+                    </div>
+                    <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--cream-soft)', margin: 0 }}>{sp.body}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="editorial-photo-dark">
+                <img src="./images/youtube-spotlight.jpeg" alt="YouTube Brand Spotlight Speaker" />
+              </div>
+              <div className="editorial-photo-dark">
+                <img src="./images/nestle-meta-summit.jpeg" alt="Nestlé x Meta Summit 2026" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          SECTION 9 (Slide 10) — INSIDE MY STRATEGIC MIND (#F6D9E1 Dusty Rose)
+          All 3 authentic insight reports visible cleanly with ZERO text tabs!
+      ====================================================================== */}
+      <section
+        ref={(el) => { sceneRefs.current[8] = el; }}
+        className="chapter-scene"
+        style={{ background: SECTIONS[8].bg, color: 'var(--ink)' }}
+        aria-label="Inside My Strategic Mind"
+      >
+        <div className="scene-inner">
+          <h2 className="font-display" style={{ fontSize: 'clamp(32px, 4.4vw, 52px)', lineHeight: 1.05, fontWeight: 400, margin: '0 0 8px' }}>
+            {ABIGAIL.mind.title}
+          </h2>
+          <p style={{ fontSize: 16, lineHeight: 1.5, color: 'var(--ink-soft)', maxWidth: 720, margin: '0 0 24px' }}>
+            {ABIGAIL.mind.subtitle}
           </p>
 
-          <div className="interactive-el" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
-            <a className="sky-pill primary-pill" href={`mailto:${ABIGAIL.nextHorizon.email}`}>
-              ✉ {ABIGAIL.nextHorizon.email}
-            </a>
-            <a className="sky-pill" href={ABIGAIL.nextHorizon.linkedin} target="_blank" rel="noreferrer">
-              linkedin
-            </a>
-            <a className="sky-pill" href={ABIGAIL.nextHorizon.phoneHref}>
-              {ABIGAIL.nextHorizon.phone}
-            </a>
-            <button type="button" className="sky-pill" onClick={() => setShowQr((s) => !s)}>
-              {showQr ? 'hide qr' : 'scan qr'}
-            </button>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+              gap: 24,
+              alignItems: 'start'
+            }}
+          >
+            {ABIGAIL.mind.reports.map((rep) => (
+              <figure key={rep.title} style={{ margin: 0 }}>
+                <div className="editorial-photo" style={{ aspectRatio: '16 / 10', marginBottom: 10, background: '#fff' }}>
+                  <img src={rep.image} alt={rep.title} style={{ objectFit: 'contain' }} />
+                </div>
+                <figcaption className="font-display" style={{ fontSize: 16, color: 'var(--ink)', lineHeight: 1.3 }}>
+                  {rep.title}
+                </figcaption>
+              </figure>
+            ))}
           </div>
+        </div>
+      </section>
 
-          <div className="interactive-el" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 10 }}>
-            <button
-              type="button"
-              className="sky-pill"
-              style={{ fontSize: 13.5, padding: '7px 16px' }}
-              onClick={() => {
-                triggerCelebrationFlyby();
-                setToast('Cleared for sunset low pass!');
-                window.setTimeout(() => setToast(''), 3200);
-              }}
-            >
-              ✈ buzz the runway
-            </button>
-            <button
-              type="button"
-              className="sky-pill"
-              style={{ fontSize: 13.5, padding: '7px 16px' }}
-              onClick={onToggleInspect}
-            >
-              360° tour the plane
-            </button>
-            <button
-              type="button"
-              className="sky-pill"
-              style={{ fontSize: 13.5, padding: '7px 16px' }}
-              onClick={spawnCharmShower}
-            >
-              ✦ drop paper charms
-            </button>
-            <button
-              type="button"
-              className="sky-pill"
-              style={{ fontSize: 13.5, padding: '7px 16px' }}
-              onClick={() => onFlyTo(0)}
-            >
-              fly back to manila ↺
-            </button>
-          </div>
+      {/* =====================================================================
+          SECTION 10 (Slide 11) — WHAT DRIVES ME NOW? & CONNECT (#18181A Deep Charcoal)
+          Icon-only contact buttons (ZERO text inside buttons!) + QR + verbatim copy
+      ====================================================================== */}
+      <section
+        ref={(el) => { sceneRefs.current[9] = el; }}
+        className="chapter-scene"
+        style={{ background: SECTIONS[9].bg, color: 'var(--cream)' }}
+        aria-label="What Drives Me Now and Connect"
+      >
+        <div className="scene-inner">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gap: '32px 48px',
+              alignItems: 'center'
+            }}
+          >
+            <div>
+              <h2 className="font-display" style={{ fontSize: 'clamp(34px, 4.8vw, 56px)', lineHeight: 1.04, fontWeight: 400, margin: '0 0 14px', color: 'var(--cream)' }}>
+                {ABIGAIL.connect.title}
+              </h2>
+              <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--cream-soft)', margin: '0 0 20px' }}>
+                {ABIGAIL.connect.statement}
+              </p>
 
-          {showQr && (
-            <div className="interactive-el" style={{ marginTop: 16, display: 'inline-block', padding: 10, borderRadius: 16, background: '#fff' }}>
-              <img src="./images/linkedin-qr.jpeg" alt="Abigail Abad LinkedIn QR code" style={{ width: 112, height: 112, display: 'block' }} />
+              <div className="font-display-italic" style={{ fontSize: 15, color: 'var(--crimson-soft)', marginBottom: 10 }}>
+                {ABIGAIL.connect.exploreTitle}
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 7, fontSize: 14.5, lineHeight: 1.45, color: 'var(--cream-soft)' }}>
+                {ABIGAIL.connect.explore.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
             </div>
-          )}
 
-          {toast && (
-            <p className="font-display-italic" style={{ fontSize: 14, color: '#ffe1b6', marginTop: 12 }}>
-              {toast}
-            </p>
-          )}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <p className="font-display-italic" style={{ fontSize: 24, lineHeight: 1.25, color: 'var(--cream)', margin: 0 }}>
+                {ABIGAIL.connect.cta}
+              </p>
+
+              <div style={{ fontSize: 14.5, lineHeight: 1.7, color: 'var(--cream-soft)', paddingTop: 14, borderTop: '1px solid var(--cream-rule)' }}>
+                <div><strong style={{ color: 'var(--cream)' }}>Open to:</strong> {ABIGAIL.connect.openTo}</div>
+                <div><strong style={{ color: 'var(--cream)' }}>Based in:</strong> {ABIGAIL.connect.basedIn}</div>
+                <div>{ABIGAIL.connect.email}</div>
+                <div>{ABIGAIL.connect.phone} · {ABIGAIL.connect.linkedinLabel}</div>
+              </div>
+
+              {/* Icon-only contact links (ZERO text in buttons!) + QR */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+                <a className="icon-btn" href={`mailto:${ABIGAIL.connect.email}`} aria-label="Email Abigail Abad" title={ABIGAIL.connect.email}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                    <path d="M3 7l9 6 9-6" />
+                  </svg>
+                </a>
+
+                <a className="icon-btn" href={ABIGAIL.connect.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" title={ABIGAIL.connect.linkedinLabel}>
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
+                </a>
+
+                <a className="icon-btn" href={ABIGAIL.connect.phoneHref} aria-label="Phone" title={ABIGAIL.connect.phone}>
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </a>
+
+                <div style={{ padding: 7, borderRadius: 12, background: '#fff', marginLeft: 8 }}>
+                  <img src="./images/linkedin-qr.jpeg" alt="Scan LinkedIn QR" style={{ width: 82, height: 82, display: 'block' }} />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </>

@@ -1,42 +1,18 @@
-/* Full-bleed Three.js canvas & physics overlay */
-.sky-canvas-layer {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 1;
-}
-
-.charms-canvas-layer {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 6;
-  pointer-events: none;
-}
-
-/* Scroll runway driving continuous progress 0..7 across 8 chapters */
+/* Scroll runway driving continuous progress 0..9 across 10 flat solid sections */
 .scroll-runway {
   position: relative;
   z-index: 0;
-  height: 1320vh;
+  height: 1580vh;
   width: 100%;
 }
 
-/* Open-sky editorial overlay stage (ZERO centered rectangular cards!) */
+/* Fixed stage holding flat solid background scenes */
 .story-stage {
   position: fixed;
   inset: 0;
-  z-index: 12;
+  z-index: 10;
   pointer-events: none;
   overflow: hidden;
-  transition: opacity 420ms ease;
-}
-
-.story-stage.is-touring {
-  opacity: 0;
-  pointer-events: none;
 }
 
 .chapter-scene {
@@ -51,95 +27,60 @@
   will-change: transform, opacity, clip-path;
 }
 
-.interactive-el {
+.chapter-scene.is-active {
   pointer-events: auto;
 }
 
-/* Minimal PonPon-inspired top chrome with smooth twilight color inversion */
-.top-chrome {
+/* 2D Flat Clouds Canvas sits ABOVE flat section backgrounds during wipes, BELOW the 2.5D plane */
+.flat-clouds-layer {
   position: fixed;
-  top: 20px;
-  left: 0;
-  right: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 20;
   pointer-events: none;
-  color: var(--ink);
-  transition: color 400ms ease;
 }
 
-body.is-dark-sky .top-chrome,
-body.is-dark-sky .right-dots,
-body.is-dark-sky .bottom-left-cue {
+/* Orthographic 2.5D Cel-Shaded Biplane Canvas sits cleanly on top of the 2D clouds */
+.plane-canvas-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 25;
+  pointer-events: none;
+}
+
+/* Ultra-minimal Top Chrome: ONLY Abigail Abad's name outside the content */
+.top-chrome {
+  position: fixed;
+  top: 22px;
+  left: 32px;
+  z-index: 40;
+  pointer-events: none;
+  color: var(--ink);
+  transition: color 320ms ease;
+}
+
+body.is-dark-section .top-chrome,
+body.is-dark-section .right-dots {
   color: var(--cream);
 }
 
-.chrome-link {
+.brand-name-btn {
   pointer-events: auto;
-  background: transparent;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  padding: 6px 15px;
-  font-family: var(--font-humanist);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: currentColor;
-  cursor: pointer;
-  transition: border-color 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms ease;
-}
-
-.chrome-link:hover,
-.chrome-link.is-pill {
-  border-color: currentColor;
-}
-
-.chrome-link:hover {
-  transform: translateY(-1px) rotate(-2deg);
-}
-
-.brand-mark {
-  pointer-events: auto;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 0.88;
   background: transparent;
   border: none;
+  padding: 0;
+  cursor: pointer;
   color: currentColor;
-  padding: 0 8px;
-}
-
-.brand-mark .word-top {
   font-family: var(--font-display);
   font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.brand-mark .word-bot {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 15px;
-  opacity: 0.88;
-}
-
-.tilted-accent {
-  display: inline-block;
-  transform: rotate(11deg) translateY(-1px);
-  color: var(--crimson);
-  font-weight: 700;
-}
-
-body.is-dark-sky .tilted-accent {
-  color: var(--aurora);
-}
-
-/* Right-edge vertical pagination dots */
+/* Right-edge tiny unlabeled geometric dots (ZERO visible text labels) */
 .right-dots {
   position: fixed;
   right: 20px;
@@ -151,16 +92,15 @@ body.is-dark-sky .tilted-accent {
   align-items: center;
   gap: 11px;
   color: var(--ink);
-  transition: color 400ms ease;
+  transition: color 320ms ease;
 }
 
 .rail-dot-btn {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border: none;
   background: transparent;
@@ -173,257 +113,85 @@ body.is-dark-sky .tilted-accent {
   height: 6px;
   border-radius: 999px;
   background: currentColor;
-  opacity: 0.38;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, background 240ms ease;
+  opacity: 0.34;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, background 220ms ease;
 }
 
 .rail-dot-btn.active .rail-dot-core {
-  transform: scale(2.05);
+  transform: scale(1.9);
   opacity: 1;
   background: var(--crimson);
 }
 
-body.is-dark-sky .rail-dot-btn.active .rail-dot-core {
-  background: var(--aurora);
+body.is-dark-section .rail-dot-btn.active .rail-dot-core {
+  background: var(--cream);
 }
 
-.rail-dot-label {
-  position: absolute;
-  right: 26px;
-  white-space: nowrap;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 13px;
-  opacity: 0;
-  transform: translateX(6px);
-  pointer-events: none;
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-
-.rail-dot-btn:hover .rail-dot-label,
-.rail-dot-btn.active .rail-dot-label {
-  opacity: 0.88;
-  transform: translateX(0);
-}
-
-/* Bottom-left sky coordinate & camera angle whisper */
-.bottom-left-cue {
-  position: fixed;
-  left: 24px;
-  bottom: 18px;
-  z-index: 35;
-  pointer-events: none;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 13px;
-  opacity: 0.74;
-  color: var(--ink);
-  transition: color 400ms ease;
-}
-
-/* Directional wipe whisper */
-.wipe-whisper {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%) translateY(8px);
-  z-index: 35;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 220ms ease, transform 220ms ease;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 14px;
-  color: var(--crimson-deep);
-  background: rgba(255, 248, 238, 0.82);
-  backdrop-filter: blur(6px);
-  padding: 5px 16px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-.wipe-whisper.visible {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-/* Inline illustrated/photo medallions woven into unboxed headlines */
-.inline-token {
+/* Icon-only circular action buttons (ZERO text inside buttons!) */
+.icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  vertical-align: middle;
-  width: 1.08em;
-  height: 1.08em;
-  margin: 0 0.1em 0.1em;
+  width: 46px;
+  height: 46px;
   border-radius: 999px;
+  border: 1.5px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background 200ms ease, color 200ms ease;
+}
+
+.icon-btn:hover {
+  transform: translateY(-2px) rotate(-4deg);
+  background: var(--cream);
+  color: #18181a;
+  border-color: var(--cream);
+}
+
+.icon-btn.on-light:hover {
+  background: var(--ink);
+  color: var(--cream);
+  border-color: var(--ink);
+}
+
+/* Clean framed editorial photography (zero boxy card wrappers) */
+.editorial-photo {
+  border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 10px 24px rgba(42, 22, 18, 0.18);
-  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1.5px solid rgba(24, 20, 19, 0.12);
+  box-shadow: 0 18px 40px rgba(24, 20, 19, 0.12);
 }
 
-.inline-token:hover {
-  transform: scale(1.16) rotate(-6deg);
+.editorial-photo-dark {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 246, 240, 0.18);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.36);
 }
 
-.inline-token img {
+.editorial-photo img,
+.editorial-photo-dark img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-/* GenieStudio-inspired curved radial stamp arc */
-.arc-stage {
-  position: relative;
-  width: min(880px, 94vw);
-  height: 200px;
+/* Layout containers with generous breathing room & crisp readability */
+.scene-inner {
+  width: 100%;
+  max-width: 1120px;
   margin: 0 auto;
+  padding: 72px 56px 56px;
 }
 
-.arc-stamp {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 118px;
-  height: 118px;
-  margin-left: -59px;
-  margin-top: -59px;
-  border-radius: 26px;
-  padding: 7px;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 18px 34px rgba(56, 28, 18, 0.18);
-  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms ease;
-  transform: translate(var(--tx), var(--ty)) rotate(var(--rot));
-}
-
-.arc-stamp:hover,
-.arc-stamp.is-selected {
-  transform: translate(var(--tx), calc(var(--ty) - 16px)) rotate(0deg) scale(1.11);
-  box-shadow: 0 26px 46px rgba(56, 28, 18, 0.28);
-  z-index: 6;
-}
-
-.arc-stamp-inner {
+.scene-inner-narrow {
   width: 100%;
-  height: 100%;
-  border-radius: 20px;
-  background: rgba(255, 251, 245, 0.94);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 8px;
-  color: var(--ink);
-  text-align: center;
-}
-
-/* PonPon-style hover-tilting thin-bordered pills */
-.sky-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 247, 236, 0.78);
-  background: transparent;
-  color: var(--cream);
-  font-family: var(--font-display);
-  font-size: 15px;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background 220ms ease, color 220ms ease;
-}
-
-.sky-pill:hover {
-  transform: rotate(-3deg) scale(1.05);
-  background: var(--cream);
-  color: #241928;
-}
-
-.sky-pill.primary-pill {
-  background: var(--cream);
-  color: #241928;
-  border-color: var(--cream);
-}
-
-.sky-pill.primary-pill:hover {
-  transform: rotate(2.5deg) scale(1.06);
-  background: #ffd9a8;
-  border-color: #ffd9a8;
-}
-
-.sky-pill.dark-ink {
-  border-color: rgba(28, 21, 19, 0.45);
-  color: var(--ink);
-}
-
-.sky-pill.dark-ink:hover {
-  background: var(--ink);
-  color: var(--cream);
-}
-
-/* Floating organic photograph cutouts (tilted editorial Polaroids with zero heavy borders) */
-.floating-photo {
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 24px 52px rgba(20, 14, 16, 0.28);
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.floating-photo:hover {
-  transform: rotate(0deg) scale(1.04) !important;
-}
-
-/* Interactive 3D Tour HUD banner */
-.tour-hud {
-  position: fixed;
-  bottom: 24px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 45;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: rgba(26, 20, 28, 0.78);
-  backdrop-filter: blur(12px);
-  color: var(--cream);
-  font-size: 13px;
-  box-shadow: 0 16px 38px rgba(10, 8, 16, 0.35);
-}
-
-/* Range slider for Reach Simulator */
-.sky-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 4px;
-  border-radius: 999px;
-  background: rgba(255, 247, 236, 0.25);
-  outline: none;
-}
-
-.sky-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: var(--aurora);
-  border: 2px solid #122038;
-  cursor: pointer;
-  box-shadow: 0 0 14px rgba(142, 240, 204, 0.7);
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 72px 56px 56px;
 }
 
 @keyframes bobDown {
@@ -435,64 +203,20 @@ body.is-dark-sky .rail-dot-btn.active .rail-dot-core {
   animation: bobDown 2.2s ease-in-out infinite;
 }
 
-/* Utility layout helpers */
-.scene-pad-center {
-  padding: 84px 28px 64px;
-  align-items: center;
-  text-align: center;
-}
-
-.scene-pad-left {
-  padding: 84px 7.5vw 64px;
-  align-items: flex-start;
-  text-align: left;
-}
-
-.scene-pad-split {
-  padding: 84px 7.5vw 64px;
-  align-items: stretch;
-  justify-content: center;
-}
-
 @media (max-width: 820px) {
   .top-chrome {
-    gap: 8px;
-    top: 14px;
+    top: 16px;
+    left: 18px;
   }
-  .chrome-link {
-    font-size: 12px;
-    padding: 5px 10px;
+  .brand-name-btn {
+    font-size: 17px;
   }
   .right-dots {
     right: 8px;
-    gap: 9px;
+    gap: 8px;
   }
-  .rail-dot-label {
-    display: none;
-  }
-  .bottom-left-cue {
-    left: 14px;
-    bottom: 12px;
-    font-size: 11px;
-    max-width: 72vw;
-  }
-  .arc-stage {
-    height: 150px;
-  }
-  .arc-stamp {
-    width: 78px;
-    height: 78px;
-    margin-left: -39px;
-    margin-top: -39px;
-    border-radius: 18px;
-    padding: 5px;
-  }
-  .arc-stamp-inner {
-    border-radius: 13px;
-    padding: 4px;
-  }
-  .scene-pad-left,
-  .scene-pad-split {
-    padding: 76px 20px 56px;
+  .scene-inner,
+  .scene-inner-narrow {
+    padding: 64px 28px 36px 20px;
   }
 }

@@ -1,77 +1,32 @@
-import { CHAPTERS } from '../data/abigail';
+import { SECTIONS } from '../data/abigail';
 
-interface ChromeProps {
-  activeStop: number;
-  autopilot: boolean;
-  inspectPlane: boolean;
-  onFlyTo: (index: number) => void;
-  onToggleAutopilot: () => void;
-  onToggleInspect: () => void;
-}
-
-export function TopChrome({
-  autopilot,
-  inspectPlane,
-  onFlyTo,
-  onToggleAutopilot,
-  onToggleInspect
-}: ChromeProps) {
+export function TopChrome({ onJumpTop }: { onJumpTop: () => void }) {
   return (
     <header className="top-chrome">
-      <button type="button" className="chrome-link" onClick={() => onFlyTo(4)}>
-        wins
-      </button>
-
-      <button
-        type="button"
-        className="brand-mark"
-        onClick={() => onFlyTo(0)}
-        title="Return to Manila Departure"
-      >
-        <span className="word-top">abigail</span>
-        <span className="word-bot">
-          ab<span className="tilted-accent">a</span>d
-        </span>
-      </button>
-
-      <button
-        type="button"
-        className={`chrome-link ${inspectPlane ? 'is-pill' : ''}`}
-        onClick={onToggleInspect}
-        title="Orbit around the 3D biplane"
-      >
-        {inspectPlane ? 'exit 3d tour' : 'tour plane'}
-      </button>
-
-      <button
-        type="button"
-        className={`chrome-link is-pill`}
-        onClick={onToggleAutopilot}
-      >
-        {autopilot ? 'pause flight' : 'autopilot'}
+      <button type="button" className="brand-name-btn" onClick={onJumpTop}>
+        Abigail Abad
       </button>
     </header>
   );
 }
 
 export function RightRailDots({
-  activeStop,
+  activeIndex,
   onFlyTo
 }: {
-  activeStop: number;
+  activeIndex: number;
   onFlyTo: (index: number) => void;
 }) {
   return (
-    <nav className="right-dots" aria-label="Flight itinerary">
-      {CHAPTERS.map((ch, idx) => (
+    <nav className="right-dots" aria-label="Portfolio sections">
+      {SECTIONS.map((sec, idx) => (
         <button
-          key={ch.id}
+          key={sec.id}
           type="button"
-          className={`rail-dot-btn ${activeStop === idx ? 'active' : ''}`}
+          className={`rail-dot-btn ${activeIndex === idx ? 'active' : ''}`}
           onClick={() => onFlyTo(idx)}
-          aria-label={`Fly to ${ch.shortLabel}`}
+          aria-label={`Section ${idx + 1}`}
         >
-          <span className="rail-dot-label">{ch.shortLabel}</span>
           <span className="rail-dot-core" />
         </button>
       ))}

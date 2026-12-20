@@ -2,17 +2,16 @@
   --font-display: 'Fraunces Variable', 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', 'Georgia', serif;
   --font-humanist: 'Alegreya Sans', 'Optima', 'Avenir Next', 'Gill Sans', sans-serif;
 
-  --ink: #1c1513;
-  --ink-soft: rgba(28, 21, 19, 0.72);
-  --ink-faint: rgba(28, 21, 19, 0.16);
-  --cream: #fff7ec;
-  --cream-soft: rgba(255, 247, 236, 0.80);
-  --cream-faint: rgba(255, 247, 236, 0.22);
+  --ink: #181413;
+  --ink-soft: #433936;
+  --ink-rule: rgba(24, 20, 19, 0.16);
 
-  --crimson: #c83e37;
-  --crimson-deep: #96221e;
-  --amber: #d68b38;
-  --aurora: #8ef0cc;
+  --cream: #fff6f0;
+  --cream-soft: #d9d0cb;
+  --cream-rule: rgba(255, 246, 240, 0.22);
+
+  --crimson: #c23932;
+  --crimson-soft: #f29a94;
 }
 
 * {
@@ -25,7 +24,7 @@ body {
   padding: 0;
   font-family: var(--font-humanist);
   color: var(--ink);
-  background: #e4f0fb;
+  background: #fff6f0;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: oldstyle-nums proportional-nums;
@@ -34,18 +33,12 @@ body {
 .font-display {
   font-family: var(--font-display);
   font-variation-settings: 'SOFT' 100, 'WONK' 1;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.025em;
 }
 
 .font-display-italic {
   font-family: var(--font-display);
   font-style: italic;
   font-variation-settings: 'SOFT' 100, 'WONK' 1;
-  letter-spacing: -0.015em;
-}
-
-.small-caps {
-  font-family: var(--font-display);
-  font-variant: small-caps;
-  letter-spacing: 0.13em;
+  letter-spacing: -0.012em;
 }

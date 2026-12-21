@@ -418,6 +418,58 @@ body.is-dark-section .rail-dot-btn.active .rail-dot-core {
   animation: bobDown 2.2s ease-in-out infinite;
 }
 
+/* Interactive PonPon x Notion-meets-Ghibli Story Co-Stars */
+.story-costar {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  transform-origin: center bottom;
+  transition: transform 240ms cubic-bezier(0.22, 1.4, 0.36, 1), filter 200ms ease;
+  filter: drop-shadow(0 6px 10px rgba(24, 20, 19, 0.10));
+}
+
+.story-costar:hover {
+  transform: translateY(-6px) scale(1.06);
+  filter: drop-shadow(0 12px 16px rgba(24, 20, 19, 0.16));
+}
+
+.story-costar:active {
+  transform: translateY(2px) scale(0.95);
+}
+
+.story-costar:focus-visible {
+  outline: 2px dashed var(--crimson);
+  outline-offset: 4px;
+  border-radius: 14px;
+}
+
+@keyframes costarBurstPop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.45);
+  }
+  28% {
+    opacity: 1;
+    transform: translateY(-8px) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.22);
+  }
+}
+
+.costar-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: costarBurstPop 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (max-width: 820px) {
   .top-chrome {
     top: 12px;
@@ -432,5 +484,8 @@ body.is-dark-section .rail-dot-btn.active .rail-dot-core {
   }
   .award-stamp {
     width: 230px;
+  }
+  .story-costar {
+    transform: scale(0.76);
   }
 }

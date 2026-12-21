@@ -131,7 +131,7 @@ export default function App() {
         let scTransform = 'translate3d(0, 0, 0)';
         let active = false;
 
-        if (p >= MAX_PROGRESS) {
+        if (p >= MAX_PROGRESS - 0.015) {
           if (idx === MAX_PROGRESS) {
             bgOp = 1; bgZ = 2;
             scOp = 1; scZ = 2; active = true;
@@ -197,7 +197,7 @@ export default function App() {
         }
       });
 
-      const wipingNow = pb.phase === 'wipe';
+      const wipingNow = pb.phase === 'wipe' && p < MAX_PROGRESS - 0.015;
       if (wipingNow !== lastWiping) {
         lastWiping = wipingNow;
         setIsWipingUI(wipingNow);

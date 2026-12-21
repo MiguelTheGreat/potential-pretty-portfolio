@@ -1,4 +1,5 @@
 import { ABIGAIL } from '../data/abigail';
+import { StoryCostar } from '../components/StoryCostars';
 
 interface ChaptersProps {
   sceneRefs: React.MutableRefObject<(HTMLElement | null)[]>;
@@ -80,6 +81,12 @@ export function PortfolioChapters({
           </p>
         </div>
 
+        {/* Expressive Runway Marshaller standing right beside the lower-left cloud bank! */}
+        <StoryCostar
+          variant="marshaller"
+          style={{ position: 'absolute', left: '11%', bottom: 18, zIndex: 4 }}
+        />
+
         {/* Icon-only downward chevron */}
         <div style={{ position: 'absolute', bottom: 26, left: '50%', transform: 'translateX(-50%)' }}>
           <button
@@ -114,9 +121,15 @@ export function PortfolioChapters({
               alignItems: 'center'
             }}
           >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 350 }}>
-              <div className="editorial-photo" style={{ aspectRatio: '4 / 4.2', maxWidth: 300, transform: 'rotate(-1.8deg)' }}>
-                <img src="./images/abby-portrait.jpeg" alt="Maria Abigail Abad" />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 350, position: 'relative' }}>
+              <div style={{ position: 'relative', maxWidth: 300 }}>
+                <StoryCostar
+                  variant="strategist"
+                  style={{ position: 'absolute', top: -92, right: -28, zIndex: 5 }}
+                />
+                <div className="editorial-photo" style={{ aspectRatio: '4 / 4.2', maxWidth: 300, transform: 'rotate(-1.8deg)' }}>
+                  <img src="./images/abby-portrait.jpeg" alt="Maria Abigail Abad" />
+                </div>
               </div>
               <p className="font-display-italic" style={{ fontSize: 17.5, lineHeight: 1.45, color: 'var(--ink)', margin: 0 }}>
                 {ABIGAIL.about.quote}
@@ -266,13 +279,18 @@ export function PortfolioChapters({
         style={{ color: 'var(--ink)' }}
         aria-label="Awards and Recognitions"
       >
-        <div className="scene-inner" style={{ paddingBottom: 14, textAlign: 'center' }}>
-          <h2 className="font-display" style={{ fontSize: 'clamp(36px, 5vw, 62px)', lineHeight: 1.02, fontWeight: 400, margin: '0 0 8px' }}>
-            {ABIGAIL.awards.title}
-          </h2>
-          <p className="font-display-italic" style={{ fontSize: 18, color: 'var(--crimson)', margin: '0 0 18px' }}>
-            {ABIGAIL.awards.subtitle}
-          </p>
+        <div className="scene-inner" style={{ paddingBottom: 14, textAlign: 'center', position: 'relative' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 18, flexWrap: 'wrap' }}>
+            <div>
+              <h2 className="font-display" style={{ fontSize: 'clamp(36px, 5vw, 62px)', lineHeight: 1.02, fontWeight: 400, margin: '0 0 8px' }}>
+                {ABIGAIL.awards.title}
+              </h2>
+              <p className="font-display-italic" style={{ fontSize: 18, color: 'var(--crimson)', margin: '0 0 18px' }}>
+                {ABIGAIL.awards.subtitle}
+              </p>
+            </div>
+            <StoryCostar variant="celebrant" style={{ marginTop: -12 }} />
+          </div>
         </div>
 
         <div className="marquee-wrap">
@@ -369,9 +387,12 @@ export function PortfolioChapters({
                 ))}
               </div>
 
-              <p style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ink-soft)', marginTop: 12 }}>
-                {ABIGAIL.pantene.highlights.join(' · ')}
-              </p>
+              <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginTop: 10 }}>
+                <p style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--ink-soft)', margin: 0, flex: 1 }}>
+                  {ABIGAIL.pantene.highlights.join(' · ')}
+                </p>
+                <StoryCostar variant="director" style={{ flexShrink: 0, marginBottom: -14 }} />
+              </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -437,6 +458,10 @@ export function PortfolioChapters({
                   </div>
                 ))}
               </div>
+
+              <div style={{ marginTop: 10 }}>
+                <StoryCostar variant="chef" />
+              </div>
             </div>
 
             <div>
@@ -490,9 +515,16 @@ export function PortfolioChapters({
                 key={w.title}
                 className={w.theme === 'dark' ? 'ponpon-panel-dark' : 'ponpon-panel-light'}
                 style={{
+                  position: 'relative',
                   transform: `rotate(${i % 2 === 0 ? -1.8 : 1.8}deg) translateY(${i % 2 === 1 ? 10 : 0}px)`
                 }}
               >
+                {i === 1 && (
+                  <StoryCostar
+                    variant="perched-analyst"
+                    style={{ position: 'absolute', top: -102, right: 16, zIndex: 6 }}
+                  />
+                )}
                 <div
                   className="font-display-italic"
                   style={{
@@ -698,6 +730,12 @@ export function PortfolioChapters({
             </div>
           </div>
         </div>
+
+        {/* Goggled Finale Aviator waving beside the starry runway (click for celebratory barrel roll!) */}
+        <StoryCostar
+          variant="aviator"
+          style={{ position: 'absolute', right: '18%', bottom: 20, zIndex: 4 }}
+        />
       </section>
     </>
   );

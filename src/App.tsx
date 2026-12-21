@@ -23,6 +23,7 @@ export default function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeCareerEra, setActiveCareerEra] = useState(0);
   const [isWipingUI, setIsWipingUI] = useState(false);
+  const [isBehindTextUI, setIsBehindTextUI] = useState(false);
 
   const smoothScrollToProgress = useCallback((targetProg: number) => {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -202,6 +203,22 @@ export default function App() {
         setIsWipingUI(wipingNow);
       }
 
+      // Softly fade the plane ONLY if it briefly crosses behind headings or dense copy during cruise
+      const px = flightStore.planeScreenX;
+      const py = flightStore.planeScreenY;
+      const inTopWinsOpenSky = pb.seg === 6 && px > w * 0.56 && py < h * 0.36;
+      const behindTextNow =
+        pb.phase === 'cruise' &&
+        !flightStore.globePlaneActive &&
+        !inTopWinsOpenSky &&
+        pb.seg !== 0 &&
+        pb.seg !== 9 &&
+        px > w * 0.06 &&
+        px < w * 0.88 &&
+        py > h * 0.11 &&
+        py < h * 0.82;
+      setIsBehindTextUI((prevVal) => (prevVal === behindTextNow ? prevVal : behindTextNow));
+
       const rounded = clamp(Math.round(p), 0, MAX_PROGRESS);
       if (rounded !== lastIdx) {
         lastIdx = rounded;
@@ -236,11 +253,11 @@ export default function App() {
         ))}
       </div>
 
-      {/* Layer 2 (z:6): Lived-In Flat 2D World, Follow-Cam Wind Lines & Live Contrails */}
+      {/* Layer 2 (z:6): Lived-In Flat 2D World, Animated Editorial Vignettes & Live Contrails */}
       <WorldBgCanvas />
 
       {/* Layer 3 (z:10 behind text / z:30 during cloud wipe): 2.5D Biplane & Rotating APAC Globe */}
-      <SkyCanvas isWiping={isWipingUI} />
+      <SkyCanvas isWiping={isWipingUI} isBehindText={isBehindTextUI} />
 
       {/* Layer 4 (z:18): Transparent PonPon x GenieStudio Editorial Content */}
       <main className="story-stage">

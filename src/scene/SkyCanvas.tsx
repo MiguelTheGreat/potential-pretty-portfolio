@@ -36,9 +36,18 @@ function OrthoFollowCameraSync() {
   return null;
 }
 
-export function SkyCanvas({ isWiping }: { isWiping: boolean }) {
+export function SkyCanvas({
+  isWiping,
+  isBehindText
+}: {
+  isWiping: boolean;
+  isBehindText: boolean;
+}) {
   return (
-    <div className={`plane-canvas-layer ${isWiping ? 'is-wiping' : ''}`} aria-hidden="true">
+    <div
+      className={`plane-canvas-layer ${isWiping ? 'is-wiping' : ''} ${!isWiping && isBehindText ? 'is-behind-text' : ''}`}
+      aria-hidden="true"
+    >
       <Canvas
         orthographic
         dpr={[1, 2]}

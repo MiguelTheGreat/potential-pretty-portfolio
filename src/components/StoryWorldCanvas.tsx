@@ -6,6 +6,7 @@ import {
   getPhaseBreakdown,
   computeWipeGeometry
 } from '../scene/flightPaths';
+import { drawLivingVignettes } from './LivingVignettes';
 
 interface Circle {
   x: number;
@@ -509,7 +510,10 @@ export function WorldBgCanvas() {
         ctx.restore();
       }
 
-      // 5. Soft flat corner clouds hugging far bottom corners
+      // 5. Charming animated flat ink-and-pastel editorial vignettes along the lower horizon!
+      drawLivingVignettes(ctx, p, tSec, w, h);
+
+      // 6. Soft flat corner clouds hugging far bottom corners
       const cornerR = Math.min(w, h) * 0.105;
       const drift = Math.sin(tSec * 0.45) * 10;
       const cornerCircles: Circle[] = [];

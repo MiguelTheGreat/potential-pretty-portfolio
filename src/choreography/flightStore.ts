@@ -19,13 +19,20 @@ export interface FlightState {
   tailScreenY: number;
   isWiping: boolean;
   // Ghibli Wing-to-Wing Follow-Cam PoV live state
-  cameraZoom: number;        // 1.0 -> 1.38 during Follow-Cam
-  followIntensity: number;   // 0 .. 1 drives rushing wind speed-lines & passing clouds
-  followDirX: number;        // Travel normal X in screen space
-  followDirY: number;        // Travel normal Y in screen space
-  // Interactive Career Globe state
+  cameraZoom: number;
+  followIntensity: number;
+  followDirX: number;
+  followDirY: number;
+  // Interactive Career Globe state + tiny globe-hopping plane coordinates
   activeCareerEra: number;   // 0 .. 3
   globePins: GlobePinScreen[];
+  globePlaneActive: boolean;
+  globePlaneX: number;
+  globePlaneY: number;
+  globePlaneZ: number;
+  globePlaneDx: number;
+  globePlaneDy: number;
+  globePlaneDz: number;
   // Celebratory click-the-plane stunt
   barrelRollActive: boolean;
   barrelRollT: number;
@@ -55,6 +62,13 @@ export const flightStore: FlightState = {
     { id: 'bangkok',  city: 'Bangkok', eraIndex: 1, x: -200, y: -200, visible: false },
     { id: 'seoul',    city: 'Seoul', eraIndex: 2, x: -200, y: -200, visible: false }
   ],
+  globePlaneActive: false,
+  globePlaneX: 0,
+  globePlaneY: 0,
+  globePlaneZ: 0,
+  globePlaneDx: 1,
+  globePlaneDy: 0,
+  globePlaneDz: 0,
   barrelRollActive: false,
   barrelRollT: 0
 };

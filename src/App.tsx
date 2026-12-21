@@ -150,17 +150,19 @@ export default function App() {
             scTransform = `translate3d(${(-dirNorm.nx * panDist).toFixed(1)}px, ${(-dirNorm.ny * panDist).toFixed(1)}px, 0)`;
           }
         } else {
-          // Wipe phase: outgoing sits underneath, incoming clips cleanly behind the 2D clouds!
-          if (idx === pb.seg) {
+          // Wipe phase: outgoing clipped strictly AHEAD of clouds, incoming clipped strictly BEHIND clouds!
+          // ZERO double-exposed text overlap EVER!
+          if (idx === pb.seg && wipeGeom) {
             bgOp = 1; bgZ = 1;
             scOp = pb.hasFollowCam ? 0.35 * (1 - pb.wipeT) : 1;
             scZ = 1;
+            scClip = wipeGeom.outgoingClipPath;
             if (pb.hasFollowCam) {
               scTransform = `translate3d(${(-dirNorm.nx * Math.min(w, h) * 0.42).toFixed(1)}px, ${(-dirNorm.ny * Math.min(w, h) * 0.42).toFixed(1)}px, 0)`;
             }
           } else if (idx === pb.seg + 1 && wipeGeom) {
-            bgOp = 1; bgZ = 2; bgClip = wipeGeom.clipPath;
-            scOp = 1; scZ = 2; scClip = wipeGeom.clipPath;
+            bgOp = 1; bgZ = 2; bgClip = wipeGeom.incomingClipPath;
+            scOp = 1; scZ = 2; scClip = wipeGeom.incomingClipPath;
             active = pb.wipeT > 0.65;
           }
         }

@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ABIGAIL } from '../data/abigail';
 import { flightStore } from '../choreography/flightStore';
-import { clamp, smoothstep } from './flightPaths';
+import { clamp, smoothstep, getPhaseBreakdown } from './flightPaths';
 
 function createToonMap(): THREE.DataTexture {
   const data = new Uint8Array([188, 188, 188, 255, 255, 255, 255, 255]);
@@ -14,10 +14,6 @@ function createToonMap(): THREE.DataTexture {
   return tex;
 }
 
-/**
- * Converts geographic (latDeg, lonDeg) into a 3D point on a sphere of radius R.
- * Convention: lon = 120°E faces +Z when globe rotation.y = 0.
- */
 function latLonToVec3(latDeg: number, lonDeg: number, radius: number): THREE.Vector3 {
   const lat = THREE.MathUtils.degToRad(latDeg);
   const lon = THREE.MathUtils.degToRad(lonDeg - 120);
@@ -29,32 +25,27 @@ function latLonToVec3(latDeg: number, lonDeg: number, radius: number): THREE.Vec
   );
 }
 
-/**
- * Creates a lifted 3D flight arc curve between two geographic coordinates on the globe.
- */
-function buildArcGeometry(
+function buildArcCurve(
   lat1: number,
   lon1: number,
   lat2: number,
   lon2: number,
   radius: number,
   lift: number
-): THREE.TubeGeometry {
+): THREE.QuadraticBezierCurve3 {
   const a = latLonToVec3(lat1, lon1, radius);
   const b = latLonToVec3(lat2, lon2, radius);
   const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(radius + lift);
-  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-  return new THREE.TubeGeometry(curve, 28, 0.032, 8, false);
+  return new THREE.QuadraticBezierCurve3(a, mid, b);
 }
 
-// Stylized cel-shaded landmass clusters across East & Southeast Asia (warm editorial palette)
 const LAND_CLUSTERS: { lat: number; lon: number; r: number; accent?: boolean }[] = [
-  // Philippines archipelago (highlighted terracotta-cream!)
+  // Philippines archipelago
   { lat: 16.5, lon: 121.0, r: 0.22, accent: true },
   { lat: 13.8, lon: 122.2, r: 0.16, accent: true },
   { lat: 10.6, lon: 123.5, r: 0.17, accent: true },
   { lat: 7.5,  lon: 125.0, r: 0.19, accent: true },
-  // Thailand & Indochina peninsula
+  // Thailand & Indochina
   { lat: 16.5, lon: 100.8, r: 0.30, accent: true },
   { lat: 13.5, lon: 101.2, r: 0.26, accent: true },
   { lat: 10.0, lon: 100.0, r: 0.16, accent: true },
@@ -68,7 +59,7 @@ const LAND_CLUSTERS: { lat: number; lon: number; r: number; accent?: boolean }[]
   { lat: 35.8, lon: 138.8, r: 0.24 },
   { lat: 33.2, lon: 131.5, r: 0.18 },
   { lat: 42.5, lon: 142.5, r: 0.22 },
-  // Mainland East Asia (China / Taiwan)
+  // Mainland East Asia
   { lat: 23.6, lon: 121.0, r: 0.14 },
   { lat: 24.5, lon: 114.5, r: 0.44 },
   { lat: 29.5, lon: 116.5, r: 0.48 },
@@ -76,7 +67,7 @@ const LAND_CLUSTERS: { lat: number; lon: number; r: number; accent?: boolean }[]
   { lat: 40.0, lon: 116.5, r: 0.48 },
   { lat: 28.0, lon: 105.0, r: 0.46 },
   { lat: 35.0, lon: 101.0, r: 0.52 },
-  // Maritime Southeast Asia (Malaysia, Borneo, Indonesia)
+  // Maritime Southeast Asia
   { lat: 4.5,  lon: 102.0, r: 0.22 },
   { lat: 1.5,  lon: 114.0, r: 0.36 },
   { lat: -2.0, lon: 104.0, r: 0.28 },
@@ -92,8 +83,9 @@ const CITIES = [
 
 /**
  * Stylized Cel-Shaded 2.5D Rotating APAC Globe Diorama (Career Path Centerpiece).
- * Anchored PonPon-style on the right side of the viewport; smoothly rotates to face
- * Manila -> Bangkok -> Seoul -> Manila as the user scrolls or clicks city pins!
+ * Strictly visible ONLY inside Section 3's reading window (never bleeding over Section 2!)
+ * and computes the exact 3D world position + tangent for the tiny biplane hopping from
+ * Manila -> Bangkok -> Seoul -> Manila right along the lifted crimson flight arcs!
  */
 export function ApacGlobeRig() {
   const outerRef = useRef<THREE.Group>(null);
@@ -117,14 +109,19 @@ export function ApacGlobeRig() {
     [toonMap]
   );
 
-  // Curved crimson flight arcs connecting Manila -> Bangkok -> Seoul -> Manila
-  const arcs = useMemo(
+  // 3 Lifted 3D QuadraticBezierCurve3 flight legs: Manila->Bangkok, Bangkok->Seoul, Seoul->Manila
+  const arcCurves = useMemo(
     () => [
-      buildArcGeometry(14.6, 121.0, 13.75, 100.5, R + 0.04, 0.42),
-      buildArcGeometry(13.75, 100.5, 37.56, 126.98, R + 0.04, 0.56),
-      buildArcGeometry(37.56, 126.98, 14.6, 121.0, R + 0.04, 0.44)
+      buildArcCurve(14.6, 121.0, 13.75, 100.5, R + 0.04, 0.48),
+      buildArcCurve(13.75, 100.5, 37.56, 126.98, R + 0.04, 0.60),
+      buildArcCurve(37.56, 126.98, 14.6, 121.0, R + 0.04, 0.48)
     ],
     []
+  );
+
+  const arcGeos = useMemo(
+    () => arcCurves.map((c) => new THREE.TubeGeometry(c, 28, 0.032, 8, false)),
+    [arcCurves]
   );
 
   const landPositions = useMemo(
@@ -150,19 +147,24 @@ export function ApacGlobeRig() {
   );
 
   const _proj = useMemo(() => new THREE.Vector3(), []);
+  const _pA = useMemo(() => new THREE.Vector3(), []);
+  const _pB = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, delta) => {
     if (!outerRef.current || !spinRef.current) return;
     const dt = Math.min(0.05, delta);
     const p = flightStore.progress;
+    const pb = getPhaseBreakdown(p);
 
-    // Globe lives inside Section 3 (Career Path, progress ~ 1.75 .. 2.85)
-    const enter = smoothstep(1.65, 2.02, p);
-    const exit = 1 - smoothstep(2.62, 2.94, p);
+    // STRICTLY visible ONLY inside Section 3's non-wiping window (p in [1.99 .. 2.74])!
+    // Never pops up over "Hi, I'm Abby." during the Section 2 -> 3 cloud wipe!
+    const enter = smoothstep(1.99, 2.07, p);
+    const exit = 1 - smoothstep(2.62, 2.72, p);
     const vis = clamp(enter * exit, 0, 1);
 
-    if (vis < 0.01) {
+    if (vis < 0.01 || pb.phase === 'wipe') {
       outerRef.current.visible = false;
+      flightStore.globePlaneActive = false;
       for (const pin of flightStore.globePins) pin.visible = false;
       return;
     }
@@ -173,44 +175,72 @@ export function ApacGlobeRig() {
     const halfH = 5.0;
     const halfW = halfH * aspect;
 
-    // Anchor PonPon-style on the lower-right open half of the viewport!
     const anchorX = halfW * (aspect < 1.1 ? 0.0 : 0.44);
-    const anchorY = aspect < 1.1 ? -halfH * 0.48 : -halfH * 0.16;
+    const anchorY = aspect < 1.1 ? -halfH * 0.48 : -halfH * 0.14;
     const baseScale = clamp(Math.min(halfW, halfH) * 0.24, 0.72, 1.14);
 
     outerRef.current.position.set(
-      anchorX + flightStore.pointerX * 0.18,
-      anchorY - (1 - vis) * 3.8 + Math.sin(state.clock.elapsedTime * 1.1) * 0.08,
+      anchorX + flightStore.pointerX * 0.16,
+      anchorY - (1 - vis) * 3.4 + Math.sin(state.clock.elapsedTime * 1.1) * 0.07,
       -3.5
     );
-    outerRef.current.scale.setScalar(baseScale * (0.65 + 0.35 * vis));
+    outerRef.current.scale.setScalar(baseScale * (0.72 + 0.28 * vis));
 
     // Rotate globe smoothly to center the active chronological career era!
     const eraIdx = clamp(flightStore.activeCareerEra, 0, ABIGAIL.career.eras.length - 1);
     const era = ABIGAIL.career.eras[eraIdx];
-    const targetRotY = THREE.MathUtils.degToRad(120 - era.lon) + flightStore.pointerX * 0.14;
-    const targetRotX = THREE.MathUtils.degToRad(era.lat - 12) * 0.65 + flightStore.pointerY * 0.08;
+    const targetRotY = THREE.MathUtils.degToRad(120 - era.lon) + flightStore.pointerX * 0.12;
+    const targetRotX = THREE.MathUtils.degToRad(era.lat - 12) * 0.65 + flightStore.pointerY * 0.07;
 
     const smooth = Math.min(1, dt * 4.8);
     spinRef.current.rotation.y = THREE.MathUtils.lerp(spinRef.current.rotation.y, targetRotY, smooth);
     spinRef.current.rotation.x = THREE.MathUtils.lerp(spinRef.current.rotation.x, targetRotX, smooth);
 
-    // Project Manila, Bangkok, and Seoul pins into screen pixels for clickable hit-targets!
-    spinRef.current.updateMatrixWorld(true);
+    outerRef.current.updateMatrixWorld(true);
+
+    // Project Manila, Bangkok, and Seoul pins into screen pixels for clickable hit-targets
     cityMarkers.forEach((m, idx) => {
       _proj.copy(m.pos).applyMatrix4(spinRef.current!.matrixWorld);
       const facingFront = _proj.z > -3.5;
       _proj.project(camera);
       flightStore.globePins[idx].x = (_proj.x * 0.5 + 0.5) * size.width;
       flightStore.globePins[idx].y = (-_proj.y * 0.5 + 0.5) * size.height;
-      flightStore.globePins[idx].visible = vis > 0.55 && facingFront;
+      flightStore.globePins[idx].visible = vis > 0.65 && pb.phase === 'cruise' && facingFront;
     });
+
+    // Compute exact world-space position & tangent for the TINY BIPLANE hopping along the 3 crimson arcs!
+    if (pb.seg === 2 && pb.phase === 'cruise' && vis > 0.45) {
+      // Map cruiseT (0..1) across the 3 flight legs: Manila->Bangkok (0..0.33), Bangkok->Seoul (0.33..0.67), Seoul->Manila (0.67..1.0)
+      const totalLeg = clamp(pb.cruiseT, 0.001, 0.999) * 3;
+      const legIdx = clamp(Math.floor(totalLeg), 0, 2);
+      const legT = clamp(totalLeg - legIdx, 0.001, 0.995);
+      const curve = arcCurves[legIdx];
+
+      curve.getPoint(legT, _pA);
+      curve.getPoint(Math.min(1, legT + 0.02), _pB);
+
+      // Lift tiny plane slightly above the crimson tube so it clears the arc cleanly
+      _pA.multiplyScalar(1.045);
+      _pB.multiplyScalar(1.045);
+
+      _pA.applyMatrix4(spinRef.current.matrixWorld);
+      _pB.applyMatrix4(spinRef.current.matrixWorld);
+
+      flightStore.globePlaneActive = true;
+      flightStore.globePlaneX = _pA.x;
+      flightStore.globePlaneY = _pA.y;
+      flightStore.globePlaneZ = Math.max(0.8, _pA.z + 1.5);
+      flightStore.globePlaneDx = _pB.x - _pA.x;
+      flightStore.globePlaneDy = _pB.y - _pA.y;
+      flightStore.globePlaneDz = _pB.z - _pA.z;
+    } else {
+      flightStore.globePlaneActive = false;
+    }
   });
 
   return (
     <group ref={outerRef} visible={false} name="ApacGlobeDiorama">
       <group ref={spinRef}>
-        {/* Pastel Cel-Shaded Ocean Sphere + Crisp Comic Ink Outline */}
         <mesh material={mats.ocean}>
           <sphereGeometry args={[R, 36, 36]} />
         </mesh>
@@ -218,7 +248,6 @@ export function ApacGlobeRig() {
           <sphereGeometry args={[R, 36, 36]} />
         </mesh>
 
-        {/* Subtle flat latitude & meridian graticule rings */}
         {[-0.6, 0, 0.6].map((latY, idx) => {
           const ringR = Math.sqrt(Math.max(0.1, R * R - latY * latY * 2.2));
           return (
@@ -233,7 +262,6 @@ export function ApacGlobeRig() {
           </mesh>
         ))}
 
-        {/* Raised Cel-Shaded APAC Landmasses */}
         {landPositions.map((land, i) => (
           <mesh
             key={i}
@@ -245,12 +273,10 @@ export function ApacGlobeRig() {
           </mesh>
         ))}
 
-        {/* Curved Crimson Flight Arcs (Manila -> Bangkok -> Seoul -> Manila) */}
-        {arcs.map((geo, i) => (
+        {arcGeos.map((geo, i) => (
           <mesh key={`arc-${i}`} geometry={geo} material={mats.arc} />
         ))}
 
-        {/* Glowing City Pins at Manila, Bangkok, and Seoul */}
         {cityMarkers.map((c) => (
           <group key={c.id} position={c.pos}>
             <mesh material={mats.pin}>

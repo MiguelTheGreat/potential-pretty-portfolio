@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { flightStore } from '../choreography/flightStore';
-import { computePlanePose } from './flightPaths';
+import { computePlanePose, setBasisQuaternion } from './flightPaths';
 
 /**
  * Creates a crisp 2-tone cel-shading gradient map so MeshToonMaterial renders
@@ -178,6 +178,21 @@ export function BiplaneRig() {
     flightStore.followIntensity = pose.followIntensity;
     flightStore.followDirX = pose.followDirX;
     flightStore.followDirY = pose.followDirY;
+
+    // On Career Path (Section 3), shrink to a TINY plane hopping from Manila -> Bangkok -> Seoul -> Manila on the globe!
+    if (flightStore.globePlaneActive) {
+      pose.pos.set(flightStore.globePlaneX, flightStore.globePlaneY, flightStore.globePlaneZ);
+      setBasisQuaternion(
+        pose.quat,
+        flightStore.globePlaneDx,
+        flightStore.globePlaneDy,
+        flightStore.globePlaneDz,
+        0,
+        0,
+        1
+      );
+      pose.scale = 0.22;
+    }
 
     // Celebratory 360° barrel roll around forward fuselage axis when clicked!
     if (flightStore.barrelRollActive) {

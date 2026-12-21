@@ -92,29 +92,15 @@ export const ABIGAIL = {
     quote: '“Each move added a new market, a new muscle — from agency craft to client-side ownership.”',
     eras: [
       {
-        id: 'manila-1',
+        id: 'manila-2',
         city: 'Manila',
         country: 'Philippines',
-        span: 'Jun 2015 – Nov 2017',
+        span: 'Oct 2025 – Present',
         lat: 14.6,
         lon: 121.0,
         theme: 'dark',
         roles: [
-          { period: 'Jun 2015 – Jan 2017 · Manila', role: 'Media Planner & Buyer', company: 'Starcom Mediavest' },
-          { period: 'Feb – Nov 2017 · Manila', role: 'Sr. Integrated Comms Specialist', company: 'Huddle Room Inc.' }
-        ]
-      },
-      {
-        id: 'bangkok',
-        city: 'Bangkok',
-        country: 'Thailand',
-        span: 'Nov 2017 – Mar 2022',
-        lat: 13.75,
-        lon: 100.5,
-        theme: 'light',
-        roles: [
-          { period: 'Nov 2017 – Jul 2020 · Bangkok', role: 'Senior Planner', company: 'Mediacom' },
-          { period: 'Jul 2020 – Mar 2022 · Bangkok', role: 'Senior Manager · Category Planning Lead, P&G Haircare', company: 'Mediacom' }
+          { period: 'Oct 2025 – Present · Manila', role: 'Integrated Media Lead', company: 'Nestlé Philippines' }
         ]
       },
       {
@@ -124,22 +110,36 @@ export const ABIGAIL = {
         span: 'Mar 2022 – Oct 2025',
         lat: 37.56,
         lon: 126.98,
-        theme: 'dark',
+        theme: 'light',
         roles: [
-          { period: 'Mar 2022 – Jan 2024 · Seoul', role: 'Senior Manager', company: 'EssenceMediacom' },
-          { period: 'Jan 2024 – Oct 2025 · Seoul', role: 'Associate Media Director', company: 'EssenceMediacom' }
+          { period: 'Jan 2024 – Oct 2025 · Seoul', role: 'Associate Media Director', company: 'EssenceMediacom' },
+          { period: 'Mar 2022 – Jan 2024 · Seoul', role: 'Senior Manager', company: 'EssenceMediacom' }
         ]
       },
       {
-        id: 'manila-2',
+        id: 'bangkok',
+        city: 'Bangkok',
+        country: 'Thailand',
+        span: 'Nov 2017 – Mar 2022',
+        lat: 13.75,
+        lon: 100.5,
+        theme: 'dark',
+        roles: [
+          { period: 'Jul 2020 – Mar 2022 · Bangkok', role: 'Senior Manager · Category Planning Lead, P&G Haircare', company: 'Mediacom' },
+          { period: 'Nov 2017 – Jul 2020 · Bangkok', role: 'Senior Planner', company: 'Mediacom' }
+        ]
+      },
+      {
+        id: 'manila-1',
         city: 'Manila',
         country: 'Philippines',
-        span: 'Oct 2025 – Present',
+        span: 'Jun 2015 – Nov 2017',
         lat: 14.6,
         lon: 121.0,
         theme: 'light',
         roles: [
-          { period: 'Oct 2025 – Present · Manila', role: 'Integrated Media Lead', company: 'Nestlé Philippines' }
+          { period: 'Feb – Nov 2017 · Manila', role: 'Sr. Integrated Comms Specialist', company: 'Huddle Room Inc.' },
+          { period: 'Jun 2015 – Jan 2017 · Manila', role: 'Media Planner & Buyer', company: 'Starcom Mediavest' }
         ]
       }
     ] as CareerEra[],

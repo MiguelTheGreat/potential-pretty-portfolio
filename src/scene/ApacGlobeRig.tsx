@@ -76,16 +76,16 @@ const LAND_CLUSTERS: { lat: number; lon: number; r: number; accent?: boolean }[]
 ];
 
 const CITIES = [
-  { id: 'manila-1', city: 'Manila',  eraIndex: 0, lat: 14.6,  lon: 121.0 },
-  { id: 'bangkok',  city: 'Bangkok', eraIndex: 1, lat: 13.75, lon: 100.5 },
-  { id: 'seoul',    city: 'Seoul',   eraIndex: 2, lat: 37.56, lon: 126.98 }
+  { id: 'manila-2', city: 'Manila',  eraIndex: 0, lat: 14.6,  lon: 121.0 },
+  { id: 'seoul',    city: 'Seoul',   eraIndex: 1, lat: 37.56, lon: 126.98 },
+  { id: 'bangkok',  city: 'Bangkok', eraIndex: 2, lat: 13.75, lon: 100.5 }
 ];
 
 /**
  * Stylized Cel-Shaded 2.5D Rotating APAC Globe Diorama (Career Path Centerpiece).
  * Strictly visible ONLY inside Section 3's reading window (never bleeding over Section 2!)
  * and computes the exact 3D world position + tangent for the tiny biplane hopping from
- * Manila -> Bangkok -> Seoul -> Manila right along the lifted crimson flight arcs!
+ * Manila (Present) -> Seoul -> Bangkok -> Manila (2015) right along the lifted crimson flight arcs!
  */
 export function ApacGlobeRig() {
   const outerRef = useRef<THREE.Group>(null);
@@ -109,12 +109,12 @@ export function ApacGlobeRig() {
     [toonMap]
   );
 
-  // 3 Lifted 3D QuadraticBezierCurve3 flight legs: Manila->Bangkok, Bangkok->Seoul, Seoul->Manila
+  // 3 Lifted 3D QuadraticBezierCurve3 flight legs (latest -> earliest): Manila->Seoul, Seoul->Bangkok, Bangkok->Manila
   const arcCurves = useMemo(
     () => [
-      buildArcCurve(14.6, 121.0, 13.75, 100.5, R + 0.04, 0.48),
-      buildArcCurve(13.75, 100.5, 37.56, 126.98, R + 0.04, 0.60),
-      buildArcCurve(37.56, 126.98, 14.6, 121.0, R + 0.04, 0.48)
+      buildArcCurve(14.6, 121.0, 37.56, 126.98, R + 0.04, 0.48),
+      buildArcCurve(37.56, 126.98, 13.75, 100.5, R + 0.04, 0.60),
+      buildArcCurve(13.75, 100.5, 14.6, 121.0, R + 0.04, 0.48)
     ],
     []
   );

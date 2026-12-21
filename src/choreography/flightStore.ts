@@ -58,9 +58,9 @@ export const flightStore: FlightState = {
   followDirY: 0,
   activeCareerEra: 0,
   globePins: [
-    { id: 'manila-1', city: 'Manila', eraIndex: 0, x: -200, y: -200, visible: false },
-    { id: 'bangkok',  city: 'Bangkok', eraIndex: 1, x: -200, y: -200, visible: false },
-    { id: 'seoul',    city: 'Seoul', eraIndex: 2, x: -200, y: -200, visible: false }
+    { id: 'manila-2', city: 'Manila',  eraIndex: 0, x: -200, y: -200, visible: false },
+    { id: 'seoul',    city: 'Seoul',   eraIndex: 1, x: -200, y: -200, visible: false },
+    { id: 'bangkok',  city: 'Bangkok', eraIndex: 2, x: -200, y: -200, visible: false }
   ],
   globePlaneActive: false,
   globePlaneX: 0,

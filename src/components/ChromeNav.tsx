@@ -1,15 +1,24 @@
 import { SECTIONS } from '../data/abigail';
 
+/**
+ * Centered stacked Revision-1 Fraunces wordmark — the ONLY text outside the content.
+ */
 export function TopChrome({ onJumpTop }: { onJumpTop: () => void }) {
   return (
     <header className="top-chrome">
-      <button type="button" className="brand-name-btn" onClick={onJumpTop}>
-        Abigail Abad
+      <button type="button" className="brand-mark" onClick={onJumpTop} title="Abigail Abad">
+        <span className="word-top">abigail</span>
+        <span className="word-bot">
+          ab<span className="tilted-accent">a</span>d
+        </span>
       </button>
     </header>
   );
 }
 
+/**
+ * Right-edge tiny unlabeled geometric dots (ZERO visible text labels).
+ */
 export function RightRailDots({
   activeIndex,
   onFlyTo

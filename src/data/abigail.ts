@@ -7,24 +7,38 @@ export interface SectionMeta {
   cloudStroke: string;
   dark: boolean;
   wipeOut: WipeDirection;
+  followCam: boolean;
+  scrollWeight: number;
 }
 
 /**
  * 10 Flat Solid Editorial Color Fields (ZERO gradients!)
- * Mapped 1:1 to Abigail Abad's portfolio deck (Slides 1–8, 10, 11; Slide 9 Tools removed).
+ * Weighted scroll budget gives lush breathing room to the 4 Follow-Cam leaps
+ * and the 4-era rotating 2.5D APAC Globe on Career Path.
  */
 export const SECTIONS: SectionMeta[] = [
-  { id: 'cover',    bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E6D6CC', dark: false, wipeOut: 'ltr' },
-  { id: 'about',    bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#CBE0F2', dark: false, wipeOut: 'rtl' },
-  { id: 'career',   bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E6D6CC', dark: false, wipeOut: 'btt' },
-  { id: 'awards',   bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E4BDC8', dark: false, wipeOut: 'diag-tr-bl' },
-  { id: 'pantene',  bg: '#FDF3DE', cloudFill: '#FFFFFF', cloudStroke: '#EAE0C8', dark: false, wipeOut: 'ltr' },
-  { id: 'maggi',    bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E6D6CC', dark: false, wipeOut: 'diag-tl-br' },
-  { id: 'wins',     bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#CBE0F2', dark: false, wipeOut: 'btt' },
-  { id: 'speaking', bg: '#18181A', cloudFill: '#242529', cloudStroke: '#35373D', dark: true,  wipeOut: 'rtl' },
-  { id: 'mind',     bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E4BDC8', dark: false, wipeOut: 'diag-bl-tr' },
-  { id: 'connect',  bg: '#18181A', cloudFill: '#242529', cloudStroke: '#35373D', dark: true,  wipeOut: 'ltr' }
+  { id: 'cover',    bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'ltr',        followCam: true,  scrollWeight: 1.45 },
+  { id: 'about',    bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#C6DCF0', dark: false, wipeOut: 'rtl',        followCam: false, scrollWeight: 1.05 },
+  { id: 'career',   bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'btt',        followCam: true,  scrollWeight: 2.65 },
+  { id: 'awards',   bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E2B8C4', dark: false, wipeOut: 'diag-tr-bl', followCam: true,  scrollWeight: 1.40 },
+  { id: 'pantene',  bg: '#FDF3DE', cloudFill: '#FFFFFF', cloudStroke: '#E6DBC2', dark: false, wipeOut: 'ltr',        followCam: false, scrollWeight: 1.05 },
+  { id: 'maggi',    bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'diag-tl-br', followCam: false, scrollWeight: 1.05 },
+  { id: 'wins',     bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#C6DCF0', dark: false, wipeOut: 'btt',        followCam: true,  scrollWeight: 1.40 },
+  { id: 'speaking', bg: '#18181A', cloudFill: '#242529', cloudStroke: '#383A42', dark: true,  wipeOut: 'rtl',        followCam: false, scrollWeight: 1.05 },
+  { id: 'mind',     bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E2B8C4', dark: false, wipeOut: 'diag-bl-tr', followCam: true,  scrollWeight: 1.35 },
+  { id: 'connect',  bg: '#18181A', cloudFill: '#242529', cloudStroke: '#383A42', dark: true,  wipeOut: 'ltr',        followCam: false, scrollWeight: 0.70 }
 ];
+
+export interface CareerEra {
+  id: string;
+  city: string;
+  country: string;
+  span: string;
+  lat: number;
+  lon: number;
+  theme: 'dark' | 'light';
+  roles: { period: string; role: string; company: string }[];
+}
 
 /**
  * Strictly verbatim copy extracted directly from Abigail_Abad_Work_Portfolio.pdf-3.pdf.pptx
@@ -46,18 +60,22 @@ export const ABIGAIL = {
     pillars: [
       {
         title: 'Data-Led Operator',
+        color: '#FCE0D6',
         body: 'I’ve led pilots, built ROI simulations, and delivered results under pressure across 5 markets.'
       },
       {
         title: 'Stakeholder & Agency Leadership',
+        color: '#DCEBFA',
         body: 'I align cross-functional teams and regional partners around one clear media narrative.'
       },
       {
         title: 'Client-Side Media Ownership',
+        color: '#FBEBC8',
         body: 'Sole media lead directing strategy, planning, and agency execution across a multi-brand portfolio.'
       },
       {
         title: 'Media × Ecommerce Mindset',
+        color: '#D8F2E4',
         body: 'I build the bridge between brand storytelling and shopper action, from full-funnel planning to retail media.'
       }
     ]
@@ -72,15 +90,59 @@ export const ABIGAIL = {
     ],
     subtitle: 'Agency and client-side experience across the Philippines, Thailand, and South Korea — Mediacom rebranded to EssenceMediacom in 2022, same organization.',
     quote: '“Each move added a new market, a new muscle — from agency craft to client-side ownership.”',
-    roles: [
-      { period: 'Oct 2025 – Present · Manila', role: 'Integrated Media Lead', company: 'Nestlé Philippines' },
-      { period: 'Jan 2024 – Oct 2025 · Seoul', role: 'Associate Media Director', company: 'EssenceMediacom' },
-      { period: 'Mar 2022 – Jan 2024 · Seoul', role: 'Senior Manager', company: 'EssenceMediacom' },
-      { period: 'Jul 2020 – Mar 2022 · Bangkok', role: 'Senior Manager · Category Planning Lead, P&G Haircare', company: 'Mediacom' },
-      { period: 'Nov 2017 – Jul 2020 · Bangkok', role: 'Senior Planner', company: 'Mediacom' },
-      { period: 'Feb – Nov 2017 · Manila', role: 'Sr. Integrated Comms Specialist', company: 'Huddle Room Inc.' },
-      { period: 'Jun 2015 – Jan 2017 · Manila', role: 'Media Planner & Buyer', company: 'Starcom Mediavest' }
-    ],
+    eras: [
+      {
+        id: 'manila-1',
+        city: 'Manila',
+        country: 'Philippines',
+        span: 'Jun 2015 – Nov 2017',
+        lat: 14.6,
+        lon: 121.0,
+        theme: 'dark',
+        roles: [
+          { period: 'Jun 2015 – Jan 2017 · Manila', role: 'Media Planner & Buyer', company: 'Starcom Mediavest' },
+          { period: 'Feb – Nov 2017 · Manila', role: 'Sr. Integrated Comms Specialist', company: 'Huddle Room Inc.' }
+        ]
+      },
+      {
+        id: 'bangkok',
+        city: 'Bangkok',
+        country: 'Thailand',
+        span: 'Nov 2017 – Mar 2022',
+        lat: 13.75,
+        lon: 100.5,
+        theme: 'light',
+        roles: [
+          { period: 'Nov 2017 – Jul 2020 · Bangkok', role: 'Senior Planner', company: 'Mediacom' },
+          { period: 'Jul 2020 – Mar 2022 · Bangkok', role: 'Senior Manager · Category Planning Lead, P&G Haircare', company: 'Mediacom' }
+        ]
+      },
+      {
+        id: 'seoul',
+        city: 'Seoul',
+        country: 'South Korea',
+        span: 'Mar 2022 – Oct 2025',
+        lat: 37.56,
+        lon: 126.98,
+        theme: 'dark',
+        roles: [
+          { period: 'Mar 2022 – Jan 2024 · Seoul', role: 'Senior Manager', company: 'EssenceMediacom' },
+          { period: 'Jan 2024 – Oct 2025 · Seoul', role: 'Associate Media Director', company: 'EssenceMediacom' }
+        ]
+      },
+      {
+        id: 'manila-2',
+        city: 'Manila',
+        country: 'Philippines',
+        span: 'Oct 2025 – Present',
+        lat: 14.6,
+        lon: 121.0,
+        theme: 'light',
+        roles: [
+          { period: 'Oct 2025 – Present · Manila', role: 'Integrated Media Lead', company: 'Nestlé Philippines' }
+        ]
+      }
+    ] as CareerEra[],
     education: [
       'Cum Laude, BA Mass Communication (Advertising) — St. Scholastica’s College Manila',
       'PANA × AIM Brand & Marketing Manager Development Program (in progress) · PANA Brand Academy'
@@ -90,14 +152,14 @@ export const ABIGAIL = {
     title: 'Awards & Recognitions',
     subtitle: '8 recognitions across P&G, GroupM, and EssenceMediacom',
     items: [
-      { title: 'FY18/19 P&G Global Rising Star', detail: 'Awarded by Mediacom Global' },
-      { title: 'Thailand P&G Planning Honor Roll', detail: 'FY19/20 · Recognized by the P&G Media Team' },
-      { title: 'Youngest AMD', detail: 'EssenceMediacom, Seoul' },
-      { title: 'Best Foreign Hire', detail: 'EssenceMediacom, Seoul' },
-      { title: 'GroupM Emmie — Power of One', detail: 'Awardee' },
-      { title: 'GroupM Emmie — We Are Pioneers', detail: 'Awardee' },
-      { title: 'GroupM Credibility Awardee', detail: 'GroupM' },
-      { title: 'New Business Wins', detail: 'Asahi, Overwatch, and ZEISS' }
+      { title: 'FY18/19 P&G Global Rising Star', detail: 'Awarded by Mediacom Global', tint: '#FFFDF9' },
+      { title: 'Thailand P&G Planning Honor Roll', detail: 'FY19/20 · Recognized by the P&G Media Team', tint: '#FDF2DC' },
+      { title: 'Youngest AMD', detail: 'EssenceMediacom, Seoul', tint: '#E6F2FC' },
+      { title: 'Best Foreign Hire', detail: 'EssenceMediacom, Seoul', tint: '#FFFDF9' },
+      { title: 'GroupM Emmie — Power of One', detail: 'Awardee', tint: '#E4F6EC' },
+      { title: 'GroupM Emmie — We Are Pioneers', detail: 'Awardee', tint: '#EFE6FC' },
+      { title: 'GroupM Credibility Awardee', detail: 'GroupM', tint: '#FDF2DC' },
+      { title: 'New Business Wins', detail: 'Asahi, Overwatch, and ZEISS', tint: '#FFFDF9' }
     ]
   },
   pantene: {
@@ -146,21 +208,25 @@ export const ABIGAIL = {
       {
         title: 'Project Jigsaw',
         org: 'Nestlé Philippines',
+        theme: 'dark' as const,
         body: 'Street-level targeting linking offline sales data to media investment — 3× ROI.'
       },
       {
         title: 'Digital SOV 2.0',
         org: 'Nestlé Philippines',
+        theme: 'light' as const,
         body: 'Nestlé’s first cross-BU dashboard tracking digital share of voice and creative insights.'
       },
       {
         title: 'Scaled Team, Doubled Revenue',
         org: 'EssenceMediacom Korea',
+        theme: 'light' as const,
         body: 'Grew EssenceMediacom Korea team from 7 to 10 while securing new clients (Asahi, Overwatch, ZEISS).'
       },
       {
         title: 'Piloted Media × Ecommerce Synergy',
         org: 'EssenceMediacom Korea',
+        theme: 'dark' as const,
         body: 'Achieved 2×–3.5× ROAS improvement, optimized full-funnel strategy across EssenceMediacom Korea.'
       }
     ]

@@ -3,10 +3,8 @@ import { SECTIONS } from '../data/abigail';
 import { flightStore, triggerBarrelRoll } from '../choreography/flightStore';
 import {
   clamp,
-  smoothstep,
-  WIPE_START,
-  computeWipeGeometry,
-  sampleApacRoute
+  getPhaseBreakdown,
+  computeWipeGeometry
 } from '../scene/flightPaths';
 
 interface Circle {
@@ -41,16 +39,16 @@ const dropCharms: DropCharm[] = [];
 export function spawnPaperCharm(x: number, y: number, burst = false) {
   const palette = ['#c23932', '#e6b458', '#5287c4', '#d97b96', '#4aa17d'];
   if (burst) {
-    for (let i = 0; i < 10; i++) {
-      const ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
-      const spd = 90 + Math.random() * 110;
+    for (let i = 0; i < 12; i++) {
+      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.25;
+      const spd = 95 + Math.random() * 120;
       dropCharms.push({
         x,
         y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 40,
+        vy: Math.sin(ang) * spd - 35,
         rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 6,
+        vrot: (Math.random() - 0.5) * 6.5,
         size: 10 + Math.random() * 7,
         kind: 'burst',
         color: palette[i % palette.length],
@@ -74,11 +72,84 @@ export function spawnPaperCharm(x: number, y: number, burst = false) {
   });
 }
 
+function addCloudPuffs(list: Circle[], cx: number, cy: number, r: number) {
+  list.push(
+    { x: cx - r * 0.62, y: cy + r * 0.10, r: r * 0.52 },
+    { x: cx - r * 0.14, y: cy - r * 0.22, r: r * 0.64 },
+    { x: cx + r * 0.42, y: cy - r * 0.06, r: r * 0.54 },
+    { x: cx + r * 0.76, y: cy + r * 0.14, r: r * 0.40 },
+    { x: cx + r * 0.08, y: cy + r * 0.16, r: r * 0.54 }
+  );
+}
+
+function renderUnifiedClouds(
+  ctx: CanvasRenderingContext2D,
+  circles: Circle[],
+  fill: string,
+  stroke: string,
+  alpha = 1
+) {
+  if (circles.length === 0) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = stroke;
+  for (const c of circles) {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r + 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = fill;
+  for (const c of circles) {
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawFourPointStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  fill: string,
+  stroke?: string
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  for (let k = 0; k < 4; k++) {
+    const a = (k * Math.PI) / 2;
+    const ax = Math.cos(a) * r;
+    const ay = Math.sin(a) * r;
+    const mx = Math.cos(a + Math.PI / 4) * r * 0.3;
+    const my = Math.sin(a + Math.PI / 4) * r * 0.3;
+    if (k === 0) ctx.moveTo(ax, ay);
+    else ctx.lineTo(ax, ay);
+    ctx.lineTo(mx, my);
+  }
+  ctx.closePath();
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /**
- * Unified Flat 2D Storybook World + Live Contrails + Seamless Cloud-Curtain Wipe Canvas.
- * Zero 3D spheres, zero gradients — pure crisp illustrated flat vector shapes!
+ * BACKGROUND 2D STORYBOOK WORLD CANVAS (z-index: 6 — strictly BEHIND typography & images!).
+ * Renders:
+ *  - PonPon floating pastel balloons (Section 2)
+ *  - Bangkok temple spire & drifting lotus petals (Section 5)
+ *  - Swaying Filipino Parol star lanterns (Section 6)
+ *  - Starry charcoal night, crescent moon & runway beacons (Sections 8 & 10)
+ *  - Rushing flat 2D wind speed-lines & passing clouds during Follow-Cam PoV shots!
+ *  - Live plane contrails & click-dropped paper gliders
  */
-export function StoryWorldCanvas() {
+export function WorldBgCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -104,16 +175,14 @@ export function StoryWorldCanvas() {
     resize();
     window.addEventListener('resize', resize);
 
-    // Click handler: click near the 2.5D plane -> barrel roll + star burst! Click open sky -> paper glider!
     const onGlobalClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && target.closest('button, a, input')) return;
-
-      const distToPlane = Math.hypot(
+      const dist = Math.hypot(
         e.clientX - flightStore.planeScreenX,
         e.clientY - flightStore.planeScreenY
       );
-      if (distToPlane < 95) {
+      if (dist < 105) {
         triggerBarrelRoll();
         spawnPaperCharm(flightStore.planeScreenX, flightStore.planeScreenY, true);
       } else {
@@ -125,102 +194,54 @@ export function StoryWorldCanvas() {
     const contrails: ContrailPuff[] = [];
     let emitAcc = 0;
 
-    // Pre-seeded stars for dark charcoal sections (Speaking & Connect)
-    const stars = Array.from({ length: 48 }, () => ({
+    const stars = Array.from({ length: 52 }, () => ({
       x: Math.random(),
-      y: Math.random() * 0.85,
-      r: 1.2 + Math.random() * 2.0,
+      y: Math.random() * 0.86,
+      r: 1.2 + Math.random() * 2.1,
       phase: Math.random() * Math.PI * 2
     }));
 
-    // Floating lotus petals for Bangkok (Section 4)
-    const petals = Array.from({ length: 18 }, () => ({
+    const petals = Array.from({ length: 20 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      vx: -0.018 - Math.random() * 0.025,
-      vy: 0.014 + Math.random() * 0.02,
+      vx: -0.02 - Math.random() * 0.028,
+      vy: 0.015 + Math.random() * 0.022,
       rot: Math.random() * Math.PI * 2,
-      size: 5 + Math.random() * 4
+      size: 5 + Math.random() * 4.5
     }));
 
-    const addCloudPuffs = (list: Circle[], cx: number, cy: number, r: number) => {
-      list.push(
-        { x: cx - r * 0.62, y: cy + r * 0.10, r: r * 0.52 },
-        { x: cx - r * 0.14, y: cy - r * 0.22, r: r * 0.64 },
-        { x: cx + r * 0.42, y: cy - r * 0.06, r: r * 0.54 },
-        { x: cx + r * 0.76, y: cy + r * 0.14, r: r * 0.40 },
-        { x: cx + r * 0.08, y: cy + r * 0.16, r: r * 0.54 }
-      );
-    };
+    const windLines = Array.from({ length: 22 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      len: 70 + Math.random() * 140,
+      speed: 1.1 + Math.random() * 1.4
+    }));
 
-    // 2-pass unified flat cloud renderer (outer contour first, then solid flat fill erasing inner lines)
-    const renderUnifiedClouds = (circles: Circle[], fill: string, stroke: string, alpha = 1) => {
-      if (circles.length === 0) return;
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = stroke;
-      for (const c of circles) {
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r + 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.fillStyle = fill;
-      for (const c of circles) {
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    };
+    const aboutBalloons = [
+      { x: 0.90, y: 0.24, r: 28, color: '#e66c5c', phase: 0.3 },
+      { x: 0.94, y: 0.56, r: 34, color: '#6b94cc', phase: 1.7 },
+      { x: 0.07, y: 0.28, r: 22, color: '#f3b391', phase: 2.8 }
+    ];
 
-    const drawFourPointStar = (cx: number, cy: number, r: number, fill: string, stroke?: string) => {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.fillStyle = fill;
-      ctx.beginPath();
-      for (let k = 0; k < 4; k++) {
-        const a = (k * Math.PI) / 2;
-        const ax = Math.cos(a) * r;
-        const ay = Math.sin(a) * r;
-        const mx = Math.cos(a + Math.PI / 4) * r * 0.3;
-        const my = Math.sin(a + Math.PI / 4) * r * 0.3;
-        if (k === 0) ctx.moveTo(ax, ay);
-        else ctx.lineTo(ax, ay);
-        ctx.lineTo(mx, my);
-      }
-      ctx.closePath();
-      ctx.fill();
-      if (stroke) {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-      ctx.restore();
-    };
-
-    // Draw a flat illustrated Filipino Pasko Parol star lantern (Section 5: Maggi Pasko)
     const drawParol = (cx: number, cy: number, r: number, sway: number, alpha: number) => {
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(cx, cy);
       ctx.rotate(sway);
 
-      // Hanging string from top
-      ctx.strokeStyle = 'rgba(194, 57, 50, 0.35)';
+      ctx.strokeStyle = 'rgba(194, 57, 50, 0.36)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(0, -r * 2.8);
       ctx.lineTo(0, -r);
       ctx.stroke();
 
-      // Outer bamboo ring
       ctx.strokeStyle = '#d99a3c';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, r * 1.12, 0, Math.PI * 2);
       ctx.stroke();
 
-      // 5-point flat festive star
       ctx.fillStyle = '#e5a93c';
       ctx.strokeStyle = '#c23932';
       ctx.lineWidth = 1.5;
@@ -237,13 +258,11 @@ export function StoryWorldCanvas() {
       ctx.fill();
       ctx.stroke();
 
-      // Inner center medallion
       ctx.fillStyle = '#c23932';
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
       ctx.fill();
 
-      // Twin festive paper tassels
       ctx.strokeStyle = '#c23932';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -256,109 +275,73 @@ export function StoryWorldCanvas() {
       ctx.restore();
     };
 
-    // Draw flat lived-in environmental storytelling per section (outer edges/horizons only -> 100% text clarity!)
-    const drawSectionWorld = (p: number, tSec: number, dt: number) => {
-      // 0: Cover — Gentle curling flat breeze ribbons in open sky
-      const a0 = clamp(1 - Math.abs(p - 0) * 2.2, 0, 1);
-      if (a0 > 0.02) {
-        ctx.save();
-        ctx.globalAlpha = a0 * 0.35;
-        ctx.strokeStyle = '#c23932';
-        ctx.lineWidth = 1.6;
-        ctx.setLineDash([7, 9]);
-        ctx.beginPath();
-        ctx.moveTo(w * 0.08, h * 0.28 + Math.sin(tSec * 0.8) * 8);
-        ctx.bezierCurveTo(w * 0.25, h * 0.14, w * 0.48, h * 0.22, w * 0.68, h * 0.18);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-      }
+    let lastTs = performance.now();
 
-      // 2: Career Path — Illustrated Curved APAC Flight Route (Manila -> Bangkok -> Seoul -> Manila)
-      const a2 = clamp(1 - Math.abs(p - 2) * 2.2, 0, 1);
-      if (a2 > 0.02) {
-        const segF = clamp((p - 2) / WIPE_START, 0, 1);
-        ctx.save();
-        ctx.globalAlpha = a2 * 0.82;
-        ctx.strokeStyle = 'rgba(194, 57, 50, 0.36)';
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 8]);
-        ctx.beginPath();
-        for (let i = 0; i <= 40; i++) {
-          const pt = sampleApacRoute(i / 40);
-          const px = pt.nx * w;
-          const py = pt.ny * h;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-        ctx.setLineDash([]);
+    const frame = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const tSec = now / 1000;
+      ctx.clearRect(0, 0, w, h);
 
-        // City pins along the APAC arc (light up as the 2.5D biplane passes!)
-        const stops = [
-          { u: 0.06, name: 'Manila' },
-          { u: 0.38, name: 'Bangkok' },
-          { u: 0.72, name: 'Seoul' },
-          { u: 0.94, name: 'Manila' }
-        ];
-        for (const st of stops) {
-          const pt = sampleApacRoute(st.u);
-          const px = pt.nx * w;
-          const py = pt.ny * h;
-          const reached = segF >= st.u - 0.08;
-          ctx.fillStyle = reached ? '#c23932' : '#fff6f0';
-          ctx.strokeStyle = '#c23932';
-          ctx.lineWidth = 2;
+      const p = flightStore.progress;
+      const curIdx = clamp(Math.round(p), 0, SECTIONS.length - 1);
+      const sec = SECTIONS[curIdx];
+
+      // 1. Section-specific lived-in flat 2D props (strictly behind typography!)
+      // Section 1 (About): PonPon floating pastel balloons on thin ink strings
+      const a1 = clamp(1 - Math.abs(p - 1) * 2.2, 0, 1);
+      if (a1 > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = a1 * 0.92;
+        for (const b of aboutBalloons) {
+          const bx = b.x * w + Math.sin(tSec * 0.75 + b.phase) * 14;
+          const by = b.y * h + Math.cos(tSec * 1.05 + b.phase) * 16;
+          ctx.strokeStyle = 'rgba(24, 20, 19, 0.35)';
+          ctx.lineWidth = 1.3;
           ctx.beginPath();
-          ctx.arc(px, py, reached ? 6 : 4.5, 0, Math.PI * 2);
+          ctx.moveTo(bx, by + b.r);
+          ctx.quadraticCurveTo(bx - 8, by + b.r + 34, bx + 5, by + b.r + 70);
+          ctx.stroke();
+
+          ctx.fillStyle = b.color;
+          ctx.strokeStyle = '#181413';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(bx, by, b.r * 0.88, b.r, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
+
+          ctx.fillStyle = 'rgba(255,255,255,0.42)';
+          ctx.beginPath();
+          ctx.ellipse(bx - b.r * 0.28, by - b.r * 0.3, b.r * 0.16, b.r * 0.28, -0.35, 0, Math.PI * 2);
+          ctx.fill();
         }
         ctx.restore();
       }
 
-      // 3: Awards — Subtle floating flat stars in margins
-      const a3 = clamp(1 - Math.abs(p - 3) * 2.2, 0, 1);
-      if (a3 > 0.02) {
-        ctx.save();
-        ctx.globalAlpha = a3 * 0.55;
-        const pts = [
-          [0.08, 0.24, 9],
-          [0.90, 0.22, 11],
-          [0.86, 0.44, 7],
-          [0.10, 0.76, 8]
-        ];
-        for (const [nx, ny, r] of pts) {
-          drawFourPointStar(nx * w, ny * h + Math.sin(tSec * 1.4 + nx * 10) * 6, r, '#c23932');
-        }
-        ctx.restore();
-      }
-
-      // 4: Pantene Bangkok — Flat golden Bangkok spire silhouettes + drifting lotus petals
+      // Section 4 (Pantene Bangkok): Golden temple spire + drifting lotus petals
       const a4 = clamp(1 - Math.abs(p - 4) * 2.2, 0, 1);
       if (a4 > 0.02) {
         ctx.save();
-        ctx.globalAlpha = a4 * 0.28;
+        ctx.globalAlpha = a4 * 0.3;
         ctx.fillStyle = '#c98834';
-        // Subtle flat Thai spire silhouette tucked in lower-left edge
         const bx = w * 0.06;
-        const by = h;
         ctx.beginPath();
-        ctx.moveTo(bx - 28, by);
-        ctx.lineTo(bx - 14, by - 46);
-        ctx.lineTo(bx, by - 96);
-        ctx.lineTo(bx + 14, by - 46);
-        ctx.lineTo(bx + 28, by);
+        ctx.moveTo(bx - 28, h);
+        ctx.lineTo(bx - 14, h - 48);
+        ctx.lineTo(bx, h - 102);
+        ctx.lineTo(bx + 14, h - 48);
+        ctx.lineTo(bx + 28, h);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
 
         ctx.save();
-        ctx.globalAlpha = a4 * 0.65;
+        ctx.globalAlpha = a4 * 0.7;
         for (const pt of petals) {
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
-          pt.rot += dt * 1.2;
+          pt.rot += dt * 1.25;
           if (pt.x < -0.05) pt.x = 1.05;
           if (pt.y > 1.05) pt.y = -0.05;
           ctx.save();
@@ -373,15 +356,15 @@ export function StoryWorldCanvas() {
         ctx.restore();
       }
 
-      // 5: Maggi Pasko — Swaying flat Filipino Parol star lanterns along upper margins!
+      // Section 5 (Maggi Pasko): Swaying flat Filipino Parol star lanterns
       const a5 = clamp(1 - Math.abs(p - 5) * 2.2, 0, 1);
       if (a5 > 0.02) {
-        drawParol(w * 0.14, h * 0.13, 20, Math.sin(tSec * 1.2) * 0.08, a5 * 0.82);
-        drawParol(w * 0.24, h * 0.09, 14, Math.cos(tSec * 1.4) * 0.10, a5 * 0.68);
-        drawParol(w * 0.88, h * 0.86, 18, Math.sin(tSec * 1.1 + 1) * 0.07, a5 * 0.72);
+        drawParol(w * 0.11, h * 0.14, 21, Math.sin(tSec * 1.2) * 0.08, a5 * 0.86);
+        drawParol(w * 0.21, h * 0.10, 14, Math.cos(tSec * 1.4) * 0.10, a5 * 0.72);
+        drawParol(w * 0.89, h * 0.85, 19, Math.sin(tSec * 1.1 + 1) * 0.07, a5 * 0.78);
       }
 
-      // 7 & 9: Speaking & Connect (Dark Charcoal) — Crisp Flat Twinkling Stars, Crescent Moon & Runway Beacons!
+      // Sections 7 & 9 (Speaking & Connect — Deep Charcoal): Stars, Crescent Moon, Runway Beacons
       const aDark = Math.max(
         clamp(1 - Math.abs(p - 7) * 2.1, 0, 1),
         clamp(1 - Math.abs(p - 9) * 2.1, 0, 1)
@@ -390,16 +373,14 @@ export function StoryWorldCanvas() {
         ctx.save();
         for (const s of stars) {
           const tw = 0.35 + 0.65 * Math.sin(tSec * 2.1 + s.phase);
-          ctx.fillStyle = `rgba(255, 246, 240, ${aDark * tw * 0.55})`;
+          ctx.fillStyle = `rgba(255, 246, 240, ${aDark * tw * 0.6})`;
           ctx.beginPath();
           ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
-
-        // Crisp flat crescent moon tucked in upper-left/center-top margin
-        ctx.globalAlpha = aDark * 0.85;
-        const mx = w * 0.66;
-        const my = h * 0.11;
+        ctx.globalAlpha = aDark * 0.88;
+        const mx = w * 0.74;
+        const my = h * 0.12;
         ctx.fillStyle = '#f8d79b';
         ctx.beginPath();
         ctx.arc(mx, my, 15, 0, Math.PI * 2);
@@ -409,17 +390,16 @@ export function StoryWorldCanvas() {
         ctx.arc(mx + 6, my - 3, 13, 0, Math.PI * 2);
         ctx.fill();
 
-        // Runway beacon dots on Final Connect section (p ~ 9)
         const a9 = clamp(1 - Math.abs(p - 9) * 2.2, 0, 1);
         if (a9 > 0.02) {
           const cx = w * 0.5;
           const baseY = h * 0.87;
           for (let i = 0; i < 5; i++) {
             const u = i / 4;
-            const spread = 32 + u * 150;
+            const spread = 32 + u * 155;
             const ly = baseY + u * (h * 0.11);
             const pulse = 0.45 + 0.55 * Math.sin(tSec * 3.8 - i * 0.7);
-            ctx.fillStyle = `rgba(248, 215, 155, ${a9 * pulse * 0.85})`;
+            ctx.fillStyle = `rgba(248, 215, 155, ${a9 * pulse * 0.88})`;
             ctx.beginPath();
             ctx.arc(cx - spread, ly, 2.5 + u * 2.5, 0, Math.PI * 2);
             ctx.arc(cx + spread, ly, 2.5 + u * 2.5, 0, Math.PI * 2);
@@ -429,55 +409,45 @@ export function StoryWorldCanvas() {
         ctx.restore();
       }
 
-      // 8: Inside My Strategic Mind — Subtle cartographic compass arcs along margins
-      const a8 = clamp(1 - Math.abs(p - 8) * 2.2, 0, 1);
-      if (a8 > 0.02) {
+      // 2. GHIBLI WING-TO-WING FOLLOW-CAM RUSHING WIND SPEED-LINES!
+      if (flightStore.followIntensity > 0.03) {
+        const fi = flightStore.followIntensity;
+        const fdx = flightStore.followDirX;
+        const fdy = flightStore.followDirY;
         ctx.save();
-        ctx.globalAlpha = a8 * 0.22;
-        ctx.strokeStyle = '#c23932';
-        ctx.lineWidth = 1.4;
-        ctx.setLineDash([5, 7]);
-        ctx.beginPath();
-        ctx.arc(w * 0.94, h * 0.12, 130, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(w * 0.06, h * 0.88, 160, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        ctx.strokeStyle = sec.dark
+          ? `rgba(255, 246, 240, ${fi * 0.36})`
+          : `rgba(194, 57, 50, ${fi * 0.28})`;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        for (const wl of windLines) {
+          wl.x -= fdx * wl.speed * dt * (0.8 + fi * 1.4);
+          wl.y -= fdy * wl.speed * dt * (0.8 + fi * 1.4);
+          if (wl.x < -0.15) wl.x += 1.3;
+          if (wl.x > 1.15) wl.x -= 1.3;
+          if (wl.y < -0.15) wl.y += 1.3;
+          if (wl.y > 1.15) wl.y -= 1.3;
+          const sx = wl.x * w;
+          const sy = wl.y * h;
+          const ex = sx - fdx * wl.len * fi;
+          const ey = sy - fdy * wl.len * fi;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
+        }
         ctx.restore();
       }
-    };
 
-    let lastTs = performance.now();
-
-    const frame = (now: number) => {
-      const dt = Math.min(0.05, (now - lastTs) / 1000);
-      lastTs = now;
-      const tSec = now / 1000;
-      ctx.clearRect(0, 0, w, h);
-
-      const p = flightStore.progress;
-      const maxSeg = SECTIONS.length - 2;
-      const seg = clamp(Math.floor(p), 0, maxSeg);
-      const frac = p >= SECTIONS.length - 1 ? 0 : p - seg;
-      const isWiping = p < SECTIONS.length - 1 && frac > WIPE_START;
-      const wipeT = isWiping ? smoothstep(WIPE_START, 1.0, frac) : 0;
-
-      const curIdx = clamp(Math.round(p), 0, SECTIONS.length - 1);
-      const sec = SECTIONS[curIdx];
-
-      // 1. Lived-in flat 2D section world (margins/horizons/stars/APAC route)
-      drawSectionWorld(p, tSec, dt);
-
-      // 2. Live 2D flat contrail puffs streaming from the 2.5D biplane's real tail position!
+      // 3. Live 2D contrail puffs streaming directly from the biplane's tail!
       emitAcc += dt;
-      const emitStep = isWiping ? 0.028 : 0.095;
-      if (emitAcc >= emitStep && flightStore.tailScreenX > -100 && flightStore.tailScreenX < w + 100) {
+      const emitStep = flightStore.isWiping || flightStore.followIntensity > 0.15 ? 0.025 : 0.075;
+      if (emitAcc >= emitStep && flightStore.tailScreenX > -120 && flightStore.tailScreenX < w + 120) {
         emitAcc = 0;
         contrails.push({
           x: flightStore.tailScreenX,
           y: flightStore.tailScreenY,
-          r: isWiping ? 9 : 4.5,
+          r: flightStore.isWiping ? 9 : 5.5,
           life: 1,
           dark: sec.dark
         });
@@ -485,21 +455,26 @@ export function StoryWorldCanvas() {
 
       for (let i = contrails.length - 1; i >= 0; i--) {
         const cf = contrails[i];
-        cf.life -= dt * (isWiping ? 1.15 : 0.72);
-        cf.r += dt * 11;
+        cf.life -= dt * 0.78;
+        cf.r += dt * 12;
+        // During Follow-Cam, contrails also stream backward with the rushing wind!
+        if (flightStore.followIntensity > 0.05) {
+          cf.x -= flightStore.followDirX * 360 * flightStore.followIntensity * dt;
+          cf.y -= flightStore.followDirY * 360 * flightStore.followIntensity * dt;
+        }
         if (cf.life <= 0) {
           contrails.splice(i, 1);
           continue;
         }
         ctx.fillStyle = cf.dark
-          ? `rgba(255, 246, 240, ${cf.life * 0.42})`
-          : `rgba(255, 255, 255, ${cf.life * 0.78})`;
+          ? `rgba(255, 246, 240, ${cf.life * 0.45})`
+          : `rgba(255, 255, 255, ${cf.life * 0.85})`;
         ctx.beginPath();
         ctx.arc(cf.x, cf.y, cf.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 3. Playful click-dropped flat paper gliders & barrel-roll star bursts
+      // 4. Click-dropped flat paper gliders & barrel-roll star bursts
       for (let i = dropCharms.length - 1; i >= 0; i--) {
         const c = dropCharms[i];
         c.vy += 260 * dt;
@@ -529,44 +504,18 @@ export function StoryWorldCanvas() {
           ctx.fill();
           ctx.stroke();
         } else {
-          drawFourPointStar(0, 0, c.size * 0.75, c.color, '#181413');
+          drawFourPointStar(ctx, 0, 0, c.size * 0.75, c.color, '#181413');
         }
         ctx.restore();
       }
 
-      // 4. Unified flat corner clouds hugging far bottom corners
+      // 5. Soft flat corner clouds hugging far bottom corners
       const cornerR = Math.min(w, h) * 0.105;
       const drift = Math.sin(tSec * 0.45) * 10;
       const cornerCircles: Circle[] = [];
       addCloudPuffs(cornerCircles, w * 0.02 + drift, h * 0.97, cornerR);
       addCloudPuffs(cornerCircles, w * 0.98 - drift, h * 0.96, cornerR * 1.05);
-      renderUnifiedClouds(cornerCircles, sec.cloudFill, sec.cloudStroke, 0.96);
-
-      // 5. PIXEL-EXACT UNIFIED 2D CLOUD-CURTAIN WIPE!
-      // Locked mathematically onto computeWipeGeometry's seam line -> ZERO hard edges peek out!
-      if (isWiping) {
-        const geom = computeWipeGeometry(SECTIONS[seg].wipeOut, wipeT, w, h);
-        const nextSec = SECTIONS[Math.min(seg + 1, SECTIONS.length - 1)];
-        const wipeFill = nextSec.dark ? '#242529' : '#FFFFFF';
-        const wipeStroke = nextSec.dark ? '#383A42' : '#DDD2CC';
-
-        const diag = Math.hypot(w, h);
-        const span = diag * 1.35;
-        const count = 13;
-        const puffR = Math.max(135, Math.min(w, h) * 0.21);
-        const wipeCircles: Circle[] = [];
-
-        for (let i = 0; i < count; i++) {
-          const u = i / (count - 1) - 0.5; // -0.5 .. +0.5
-          const along = u * span;
-          const jitter = Math.sin(i * 2.3) * 18;
-          const cx = geom.seamX + geom.tx * along + geom.nx * jitter;
-          const cy = geom.seamY + geom.ty * along + geom.ny * jitter;
-          addCloudPuffs(wipeCircles, cx, cy, puffR * (0.94 + 0.14 * Math.cos(i * 1.7)));
-        }
-
-        renderUnifiedClouds(wipeCircles, wipeFill, wipeStroke, 1);
-      }
+      renderUnifiedClouds(ctx, cornerCircles, sec.cloudFill, sec.cloudStroke, 0.96);
 
       raf = requestAnimationFrame(frame);
     };
@@ -579,5 +528,76 @@ export function StoryWorldCanvas() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="flat-clouds-layer" aria-hidden="true" />;
+  return <canvas ref={canvasRef} className="world-bg-layer" aria-hidden="true" />;
+}
+
+/**
+ * FOREGROUND PIXEL-EXACT 2D CLOUD-CURTAIN WIPE CANVAS (z-index: 26).
+ * Drawn ONLY during active transition wipes, strictly behind the z:30 biplane!
+ */
+export function WipeCurtainCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w = window.innerWidth;
+    let h = window.innerHeight;
+    let raf = 0;
+
+    const resize = () => {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const frame = () => {
+      ctx.clearRect(0, 0, w, h);
+      const pb = getPhaseBreakdown(flightStore.progress);
+
+      if (pb.phase === 'wipe') {
+        const geom = computeWipeGeometry(pb.wipeDir, pb.wipeT, w, h);
+        const nextSec = SECTIONS[Math.min(pb.seg + 1, SECTIONS.length - 1)];
+        const wipeFill = nextSec.dark ? '#242529' : '#FFFFFF';
+        const wipeStroke = nextSec.dark ? '#383A42' : '#DDD2CC';
+
+        const diag = Math.hypot(w, h);
+        const span = diag * 1.38;
+        const count = 13;
+        const puffR = Math.max(138, Math.min(w, h) * 0.215);
+        const wipeCircles: Circle[] = [];
+
+        for (let i = 0; i < count; i++) {
+          const u = i / (count - 1) - 0.5;
+          const along = u * span;
+          const jitter = Math.sin(i * 2.3) * 18;
+          const cx = geom.seamX + geom.tx * along + geom.nx * jitter;
+          const cy = geom.seamY + geom.ty * along + geom.ny * jitter;
+          addCloudPuffs(wipeCircles, cx, cy, puffR * (0.94 + 0.14 * Math.cos(i * 1.7)));
+        }
+
+        renderUnifiedClouds(ctx, wipeCircles, wipeFill, wipeStroke, 1);
+      }
+
+      raf = requestAnimationFrame(frame);
+    };
+
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="wipe-curtain-layer" aria-hidden="true" />;
 }

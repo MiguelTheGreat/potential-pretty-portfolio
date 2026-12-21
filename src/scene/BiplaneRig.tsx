@@ -174,6 +174,10 @@ export function BiplaneRig() {
     );
 
     flightStore.isWiping = pose.isWiping;
+    flightStore.cameraZoom = pose.cameraZoom;
+    flightStore.followIntensity = pose.followIntensity;
+    flightStore.followDirX = pose.followDirX;
+    flightStore.followDirY = pose.followDirY;
 
     // Celebratory 360° barrel roll around forward fuselage axis when clicked!
     if (flightStore.barrelRollActive) {
@@ -190,7 +194,7 @@ export function BiplaneRig() {
       }
     }
 
-    const smooth = Math.min(1, dt * 11);
+    const smooth = Math.min(1, dt * 10.5);
     rootRef.current.position.lerp(pose.pos, smooth);
     rootRef.current.quaternion.slerp(pose.quat, smooth);
     const s = THREE.MathUtils.lerp(rootRef.current.scale.x, pose.scale, smooth);

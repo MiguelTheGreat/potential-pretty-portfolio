@@ -42,3 +42,7 @@ body {
   font-variation-settings: 'SOFT' 100, 'WONK' 1;
   letter-spacing: -0.012em;
 }
+
+.kpi-num {
+  font-variant-numeric: lining-nums tabular-nums;
+}

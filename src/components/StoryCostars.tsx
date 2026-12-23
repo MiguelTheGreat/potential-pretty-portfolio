@@ -12,6 +12,7 @@ export type CostarId =
 
 interface CostarProps {
   variant: CostarId;
+  active?: boolean;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -20,76 +21,107 @@ interface CostarProps {
  * Live 60fps plane-tracking + slipstream-brace hook for SVG editorial co-stars.
  * Smoothly rotates the character's head & shifts pupils toward the 2.5D biplane
  * (or cursor on hover), leans into the plane's slipstream during Follow-Cam/Wipes,
- * and triggers a springy hop + prop particle burst on click (strictly zero text!).
+ * and pauses automatically when off-screen or under prefers-reduced-motion.
  */
-function useCostarMotion(rootRef: React.RefObject<HTMLButtonElement>, isHovered: boolean) {
+function useCostarMotion(
+  rootRef: React.RefObject<HTMLButtonElement>,
+  isHovered: boolean,
+  active: boolean
+) {
   const headRef = useRef<SVGGElement>(null);
   const pupilsRef = useRef<SVGGElement>(null);
   const waveArmRef = useRef<SVGGElement>(null);
   const scarfRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
+    if (!active) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     let raf = 0;
     let curHeadRot = 0;
     let curPx = 0;
     let curPy = 0;
+    let lastTs = performance.now();
+
+    let anchorX = 0;
+    let anchorY = 0;
+    let hasAnchor = false;
+
+    const measure = () => {
+      const el = rootRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        anchorX = rect.left + rect.width * 0.5;
+        anchorY = rect.top + rect.height * 0.36;
+        hasAnchor = true;
+      }
+    };
+
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    window.addEventListener('scroll', measure, { passive: true });
 
     const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
       const t = now * 0.001;
-      const el = rootRef.current;
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const cx = rect.left + rect.width * 0.5;
-          const cy = rect.top + rect.height * 0.36;
 
-          // Track cursor when hovered, otherwise track the live 2.5D biplane!
-          const targetX = isHovered
-            ? (flightStore.pointerX * 0.5 + 0.5) * window.innerWidth
-            : flightStore.planeScreenX;
-          const targetY = isHovered
-            ? (flightStore.pointerY * 0.5 + 0.5) * window.innerHeight
-            : flightStore.planeScreenY;
+      if (!hasAnchor) measure();
 
-          const dx = targetX - cx;
-          const dy = targetY - cy;
-          const dist = Math.max(1, Math.hypot(dx, dy));
-          const nx = dx / dist;
-          const ny = dy / dist;
+      if (hasAnchor) {
+        const targetX = isHovered
+          ? (flightStore.pointerX * 0.5 + 0.5) * window.innerWidth
+          : flightStore.planeScreenX;
+        const targetY = isHovered
+          ? (flightStore.pointerY * 0.5 + 0.5) * window.innerHeight
+          : flightStore.planeScreenY;
 
-          const windBoost = flightStore.isWiping ? 1.45 : 1 + flightStore.followIntensity * 0.9;
-          const targetHeadRot = Math.max(-14, Math.min(14, nx * 10 + ny * 5));
-          const targetPx = nx * 3.1;
-          const targetPy = ny * 2.4;
+        const dx = targetX - anchorX;
+        const dy = targetY - anchorY;
+        const dist = Math.max(1, Math.hypot(dx, dy));
+        const nx = dx / dist;
+        const ny = dy / dist;
 
-          curHeadRot += (targetHeadRot - curHeadRot) * 0.14;
-          curPx += (targetPx - curPx) * 0.18;
-          curPy += (targetPy - curPy) * 0.18;
+        const windBoost = flightStore.isWiping ? 1.45 : 1 + flightStore.followIntensity * 0.9;
+        const targetHeadRot = Math.max(-14, Math.min(14, nx * 10 + ny * 5));
+        const targetPx = nx * 3.1;
+        const targetPy = ny * 2.4;
 
-          if (headRef.current) {
-            headRef.current.style.transform = `rotate(${curHeadRot.toFixed(2)}deg)`;
-          }
-          if (pupilsRef.current) {
-            pupilsRef.current.style.transform = `translate(${curPx.toFixed(2)}px, ${curPy.toFixed(2)}px)`;
-          }
-          if (waveArmRef.current) {
-            const amp = flightStore.isWiping || flightStore.followIntensity > 0.15 ? 16 : 7;
-            const freq = flightStore.isWiping ? 10 : 3.2;
-            const deg = Math.sin(t * freq) * amp;
-            waveArmRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
-          }
-          if (scarfRef.current) {
-            const flutter = Math.sin(t * (5.2 * windBoost)) * (5 * windBoost);
-            scarfRef.current.style.transform = `rotate(${flutter.toFixed(2)}deg)`;
-          }
+        const headAlpha = 1 - Math.exp(-9 * dt);
+        const pupilAlpha = 1 - Math.exp(-12 * dt);
+
+        curHeadRot += (targetHeadRot - curHeadRot) * headAlpha;
+        curPx += (targetPx - curPx) * pupilAlpha;
+        curPy += (targetPy - curPy) * pupilAlpha;
+
+        if (headRef.current) {
+          headRef.current.style.transform = `rotate(${curHeadRot.toFixed(2)}deg)`;
+        }
+        if (pupilsRef.current) {
+          pupilsRef.current.style.transform = `translate(${curPx.toFixed(2)}px, ${curPy.toFixed(2)}px)`;
+        }
+        if (waveArmRef.current) {
+          const amp = flightStore.isWiping || flightStore.followIntensity > 0.15 ? 16 : 7;
+          const freq = flightStore.isWiping ? 10 : 3.2;
+          const deg = Math.sin(t * freq) * amp;
+          waveArmRef.current.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+        }
+        if (scarfRef.current) {
+          const flutter = Math.sin(t * (5.2 * windBoost)) * (5 * windBoost);
+          scarfRef.current.style.transform = `rotate(${flutter.toFixed(2)}deg)`;
         }
       }
       raf = requestAnimationFrame(tick);
     };
 
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [rootRef, isHovered]);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', measure);
+    };
+  }, [rootRef, isHovered, active]);
 
   return { headRef, pupilsRef, waveArmRef, scarfRef };
 }
@@ -242,12 +274,12 @@ function CharacterHead({
  * Mounted directly inside signature chapters so they perch on cards, stand on clouds,
  * lean beside metrics, track the 2.5D biplane in real time, and fire prop bursts on click!
  */
-export function StoryCostar({ variant, className = '', style }: CostarProps) {
+export function StoryCostar({ variant, active = true, className = '', style }: CostarProps) {
   const rootRef = useRef<HTMLButtonElement>(null);
   const [hovered, setHovered] = useState(false);
   const [burstCount, setBurstCount] = useState(0);
 
-  const { headRef, pupilsRef, waveArmRef, scarfRef } = useCostarMotion(rootRef, hovered);
+  const { headRef, pupilsRef, waveArmRef, scarfRef } = useCostarMotion(rootRef, hovered, active);
 
   const handleClick = () => {
     setBurstCount((c) => c + 1);

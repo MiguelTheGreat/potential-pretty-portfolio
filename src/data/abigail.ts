@@ -2,6 +2,7 @@ export type WipeDirection = 'ltr' | 'rtl' | 'btt' | 'diag-tr-bl' | 'diag-tl-br' 
 
 export interface SectionMeta {
   id: string;
+  label: string;
   bg: string;
   cloudFill: string;
   cloudStroke: string;
@@ -17,16 +18,16 @@ export interface SectionMeta {
  * and the 4-era rotating 2.5D APAC Globe on Career Path.
  */
 export const SECTIONS: SectionMeta[] = [
-  { id: 'cover',    bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'ltr',        followCam: true,  scrollWeight: 1.45 },
-  { id: 'about',    bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#C6DCF0', dark: false, wipeOut: 'rtl',        followCam: false, scrollWeight: 1.05 },
-  { id: 'career',   bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'btt',        followCam: true,  scrollWeight: 2.65 },
-  { id: 'awards',   bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E2B8C4', dark: false, wipeOut: 'diag-tr-bl', followCam: true,  scrollWeight: 1.40 },
-  { id: 'pantene',  bg: '#FDF3DE', cloudFill: '#FFFFFF', cloudStroke: '#E6DBC2', dark: false, wipeOut: 'ltr',        followCam: false, scrollWeight: 1.05 },
-  { id: 'maggi',    bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'diag-tl-br', followCam: false, scrollWeight: 1.05 },
-  { id: 'wins',     bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#C6DCF0', dark: false, wipeOut: 'btt',        followCam: true,  scrollWeight: 1.40 },
-  { id: 'speaking', bg: '#18181A', cloudFill: '#242529', cloudStroke: '#383A42', dark: true,  wipeOut: 'rtl',        followCam: false, scrollWeight: 1.05 },
-  { id: 'mind',     bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E2B8C4', dark: false, wipeOut: 'diag-bl-tr', followCam: true,  scrollWeight: 1.35 },
-  { id: 'connect',  bg: '#18181A', cloudFill: '#242529', cloudStroke: '#383A42', dark: true,  wipeOut: 'ltr',        followCam: false, scrollWeight: 0.70 }
+  { id: 'cover',    label: 'Cover',          bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'ltr',        followCam: true,  scrollWeight: 1.40 },
+  { id: 'about',    label: 'About',          bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#C6DCF0', dark: false, wipeOut: 'rtl',        followCam: false, scrollWeight: 1.00 },
+  { id: 'career',   label: 'Career Path',    bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'btt',        followCam: true,  scrollWeight: 2.55 },
+  { id: 'awards',   label: 'Awards',         bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E2B8C4', dark: false, wipeOut: 'diag-tr-bl', followCam: true,  scrollWeight: 1.35 },
+  { id: 'pantene',  label: 'Pantene',        bg: '#FDF3DE', cloudFill: '#FFFFFF', cloudStroke: '#E6DBC2', dark: false, wipeOut: 'ltr',        followCam: false, scrollWeight: 1.00 },
+  { id: 'maggi',    label: 'Maggi',          bg: '#FFF6F0', cloudFill: '#FFFFFF', cloudStroke: '#E4D3C8', dark: false, wipeOut: 'diag-tl-br', followCam: false, scrollWeight: 1.00 },
+  { id: 'wins',     label: 'Top Wins',       bg: '#E8F3FC', cloudFill: '#FFFFFF', cloudStroke: '#C6DCF0', dark: false, wipeOut: 'btt',        followCam: true,  scrollWeight: 1.35 },
+  { id: 'speaking', label: 'Speaking',       bg: '#18181A', cloudFill: '#242529', cloudStroke: '#383A42', dark: true,  wipeOut: 'rtl',        followCam: false, scrollWeight: 1.00 },
+  { id: 'mind',     label: 'Strategic Mind', bg: '#F6D9E1', cloudFill: '#FFF9FA', cloudStroke: '#E2B8C4', dark: false, wipeOut: 'diag-bl-tr', followCam: true,  scrollWeight: 1.30 },
+  { id: 'connect',  label: 'Connect',        bg: '#18181A', cloudFill: '#242529', cloudStroke: '#383A42', dark: true,  wipeOut: 'ltr',        followCam: false, scrollWeight: 0.70 }
 ];
 
 export interface CareerEra {
@@ -260,7 +261,8 @@ export const ABIGAIL = {
       },
       {
         title: 'Digital to Ecommerce Correlation & Reactivity Report',
-        image: './images/report-reactivity.jpeg'
+        image: './images/report-reactivity.jpeg',
+        gallery: ['./images/report-reactivity.jpeg', './images/report-correlation.jpeg']
       },
       {
         title: 'Analysis of Reach Progression and Plateau Point',

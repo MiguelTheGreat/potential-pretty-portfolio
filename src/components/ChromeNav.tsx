@@ -1,23 +1,35 @@
 import { SECTIONS } from '../data/abigail';
 
 /**
- * Centered stacked Revision-1 Fraunces wordmark — the ONLY text outside the content.
+ * Centered stacked Revision-1 Fraunces wordmark + whisper-quiet top progress hairline.
  */
-export function TopChrome({ onJumpTop }: { onJumpTop: () => void }) {
+export function TopChrome({
+  onJumpTop,
+  progressBarRef
+}: {
+  onJumpTop: () => void;
+  progressBarRef?: React.RefObject<HTMLDivElement>;
+}) {
   return (
-    <header className="top-chrome">
-      <button type="button" className="brand-mark" onClick={onJumpTop} title="Abigail Abad">
-        <span className="word-top">abigail</span>
-        <span className="word-bot">
-          ab<span className="tilted-accent">a</span>d
-        </span>
-      </button>
-    </header>
+    <>
+      <div className="scroll-hairline" aria-hidden="true">
+        <div ref={progressBarRef} className="scroll-hairline-fill" />
+      </div>
+      <header className="top-chrome">
+        <button type="button" className="brand-mark" onClick={onJumpTop} title="Abigail Abad">
+          <span className="word-top">abigail</span>
+          <span className="word-bot">
+            ab<span className="tilted-accent">a</span>d
+          </span>
+        </button>
+      </header>
+    </>
   );
 }
 
 /**
- * Right-edge tiny unlabeled geometric dots (ZERO visible text labels).
+ * Right-edge tiny geometric dots — unlabeled at rest, revealing a whisper-quiet
+ * chapter tooltip only on hover or keyboard focus.
  */
 export function RightRailDots({
   activeIndex,
@@ -34,7 +46,9 @@ export function RightRailDots({
           type="button"
           className={`rail-dot-btn ${activeIndex === idx ? 'active' : ''}`}
           onClick={() => onFlyTo(idx)}
-          aria-label={`Section ${idx + 1}`}
+          aria-label={sec.label}
+          aria-current={activeIndex === idx ? 'step' : undefined}
+          data-label={sec.label}
         >
           <span className="rail-dot-core" />
         </button>
